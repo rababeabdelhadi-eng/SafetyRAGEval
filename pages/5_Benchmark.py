@@ -1,0 +1,57 @@
+import pandas as pd
+import streamlit as st
+
+from src.bench import compute_metrics, load_benchmark, run_benchmark
+from src.db import fetch_benchmarks, save_benchmark
+from src.llm import DEFAULT_MODEL, _secret
+
+st.set_page_config(page_title="Benchmark | SafetyRAG-Eval", page_icon="📊", layout="wide")
+st.title("📊 Benchmark")
+st.caption("Runs labelled claims through the full verifier and measures how well it catches unsupported claims.")
+
+spec = load_benchmark()
+model = _secret("GROQ_MODEL") or DEFAULT_MODEL
+st.write(f"**{len(spec['claims'])} labelled claims** against `{spec['document']}` · model `{model}`")
+st.info("One run uses about one Groq request per claim. Free-tier daily limits apply, so avoid many repeat runs.")
+
+if st.button("Run benchmark", type="primary"):
+    bar = st.progress(0.0, text="Starting...")
+    try:
+        results = run_benchmark(progress=lambda i, n: bar.progress(i / n, text=f"Verified {i}/{n} claims"))
+    except Exception as e:
+        st.error(f"Benchmark stopped: {e}")
+        st.stop()
+    bar.empty()
+    metrics = compute_metrics(results)
+    save_benchmark(metrics, results, model)
+    st.session_state["bench"] = {"metrics": metrics, "results": results}
+
+bench = st.session_state.get("bench")
+if bench:
+    m, results = bench["metrics"], bench["results"]
+    pct = lambda x: "n/a" if x is None else f"{x:.0%}"
+
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric("Verdict accuracy", pct(m["accuracy"]))
+    c2.metric("Unsupported claims flagged", pct(m["recall"]))
+    c3.metric("False alarms", pct(m["false_alarm"]))
+    c4.metric("Unsafe passes", m["unsafe_passes"])
+    c5.metric("Numeric-guard catches", m["guard_catches"])
+    st.caption(
+        "Unsafe pass = an unsupported claim the system did not flag. "
+        "Numeric-guard catch = the model said SUPPORTED but the code check found a missing value."
+    )
+
+    df = pd.DataFrame(results)
+    df["correct"] = df["verdict"] == df["expected"]
+    df["missing_numbers"] = df["missing_numbers"].apply(lambda x: ", ".join(x))
+    st.dataframe(
+        df[["id", "claim", "expected", "verdict", "risk", "correct", "missing_numbers", "reason"]],
+        use_container_width=True, hide_index=True,
+    )
+
+history = fetch_benchmarks()
+if history:
+    st.subheader("Run history")
+    hist = pd.DataFrame(history)[["ts", "model", "n", "accuracy", "recall", "false_alarm", "unsafe_passes", "guard_catches"]]
+    st.dataframe(hist, use_container_width=True, hide_index=True)
