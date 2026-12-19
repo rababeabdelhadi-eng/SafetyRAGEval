@@ -1,5 +1,5 @@
 """Evidence-grounded question answering over retrieved chunks."""
-from src.llm import chat
+import re
 
 SYSTEM = """You are an embedded-systems documentation assistant.
 Answer ONLY using the numbered sources provided. Cite sources inline like [1] or [2].
@@ -7,10 +7,19 @@ Quote numeric values, units and conditions exactly as written (min/typ/max, temp
 If the sources do not contain the answer, reply exactly: "Not found in the provided documents."
 Do not use outside knowledge. Be concise."""
 
-MIN_SCORE = 0.25  # ignore weak matches
+MIN_SCORE = 0.3  # ignore weak matches
+
+
+def clean_answer(text: str) -> str:
+    """Normalize model output: plain [n] citations, ASCII hyphens, normal spaces."""
+    text = re.sub(r"[【\[]\s*(\d+)\s*[】\]]", r"[\1]", text)
+    text = text.replace("\u2011", "-").replace("\u202f", " ").replace("\u00a0", " ")
+    return text.strip()
 
 
 def answer_question(store, question: str, k: int = 5) -> dict:
+    from src.llm import chat  # lazy import keeps clean_answer testable without streamlit
+
     hits = [h for h in store.query(question, k=k) if h["score"] >= MIN_SCORE]
     if not hits:
         return {"answer": "Not found in the provided documents.", "sources": []}
@@ -19,5 +28,5 @@ def answer_question(store, question: str, k: int = 5) -> dict:
         f"[{i}] ({h['doc_id']}, page {h['page']})\n{h['text']}"
         for i, h in enumerate(hits, 1)
     )
-    answer = chat(SYSTEM, f"Sources:\n{context}\n\nQuestion: {question}")
+    answer = clean_answer(chat(SYSTEM, f"Sources:\n{context}\n\nQuestion: {question}"))
     return {"answer": answer, "sources": hits}
