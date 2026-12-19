@@ -1,0 +1,87 @@
+import json
+
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+from src.db import fetch_benchmarks, fetch_events
+
+st.set_page_config(page_title="Dashboard | SafetyRAG-Eval", page_icon="📈", layout="wide")
+st.title("📈 Audit Dashboard")
+st.caption("Verification activity and benchmark quality, stored in the SQLite audit log.")
+
+COLS = ["id", "ts", "kind", "subject", "verdict", "risk"]
+events = pd.DataFrame(fetch_events(1000), columns=COLS)
+runs = fetch_benchmarks()
+verifs = events[events["kind"] == "verify"]
+
+VERDICT_COLORS = {"SUPPORTED": "#00C2A8", "CONTRADICTED": "#FF4B4B", "NOT_ENOUGH_EVIDENCE": "#FFA62B"}
+RISK_COLORS = {"LOW": "#00C2A8", "MEDIUM": "#FFA62B", "HIGH": "#FF4B4B"}
+LABELS = ["SUPPORTED", "CONTRADICTED", "NOT_ENOUGH_EVIDENCE"]
+
+# ---- KPIs
+k1, k2, k3, k4 = st.columns(4)
+k1.metric("Audit events", len(events))
+k2.metric("Claims verified", len(verifs))
+k3.metric("High-risk claims", int((verifs["risk"] == "HIGH").sum()))
+k4.metric("Latest benchmark accuracy", f"{runs[0]['accuracy']:.0%}" if runs else "n/a")
+
+if events.empty and not runs:
+    st.info("No data yet. Verify a few claims on the **Verify** page and run the **Benchmark**.")
+    st.stop()
+
+# ---- Verification activity
+st.subheader("Verification activity")
+left, right = st.columns(2)
+
+if verifs.empty:
+    left.info("No verified claims yet.")
+else:
+    vc = verifs["verdict"].value_counts().reset_index()
+    vc.columns = ["verdict", "count"]
+    fig = px.pie(vc, names="verdict", values="count", hole=0.55, title="Verdicts",
+                 color="verdict", color_discrete_map=VERDICT_COLORS, template="plotly_dark")
+    left.plotly_chart(fig, use_container_width=True)
+
+    rc = verifs["risk"].value_counts().reindex(["LOW", "MEDIUM", "HIGH"], fill_value=0).reset_index()
+    rc.columns = ["risk", "count"]
+    fig = px.bar(rc, x="risk", y="count", title="Risk levels", color="risk",
+                 color_discrete_map=RISK_COLORS, template="plotly_dark")
+    fig.update_layout(showlegend=False)
+    right.plotly_chart(fig, use_container_width=True)
+
+# ---- Benchmark quality
+st.subheader("Benchmark quality")
+if not runs:
+    st.info("No benchmark runs yet. Open the **Benchmark** page and run it.")
+else:
+    left, right = st.columns(2)
+
+    details = pd.DataFrame(json.loads(runs[0]["details"]))
+    matrix = (pd.crosstab(details["expected"], details["verdict"])
+              .reindex(index=LABELS, columns=LABELS, fill_value=0))
+    fig = px.imshow(matrix, text_auto=True, color_continuous_scale="Teal", template="plotly_dark",
+                    labels=dict(x="Predicted verdict", y="Expected verdict", color="Claims"),
+                    title="Latest run: expected vs predicted")
+    left.plotly_chart(fig, use_container_width=True)
+
+    hist = pd.DataFrame(runs).sort_values("id")
+    hist["run"] = range(1, len(hist) + 1)
+    long = hist.melt(id_vars="run", value_vars=["accuracy", "recall", "false_alarm"],
+                     var_name="metric", value_name="value")
+    fig = px.line(long, x="run", y="value", color="metric", markers=True,
+                  title="Metrics across runs", template="plotly_dark")
+    fig.update_yaxes(range=[0, 1.05], tickformat=".0%")
+    fig.update_xaxes(dtick=1)
+    right.plotly_chart(fig, use_container_width=True)
+
+    latest = runs[0]
+    st.caption(
+        f"Latest run: {latest['ts']} UTC · model `{latest['model']}` · "
+        f"{latest['unsafe_passes']} unsafe passes · {latest['guard_catches']} numeric-guard catches"
+    )
+
+# ---- Audit log
+st.subheader("Recent audit log")
+st.dataframe(events[["ts", "kind", "subject", "verdict", "risk"]].head(50),
+             use_container_width=True, hide_index=True)
