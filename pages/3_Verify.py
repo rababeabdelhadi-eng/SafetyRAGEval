@@ -1,0 +1,46 @@
+import streamlit as st
+
+from src.verify import verify_claim
+
+st.set_page_config(page_title="Verify | SafetyRAG-Eval", page_icon="✅", layout="wide")
+st.title("✅ Claim Verification")
+st.caption("Checks a claim against retrieved evidence, then audits every number independently.")
+
+store = st.session_state.get("store")
+if not store or not st.session_state.get("docs"):
+    st.warning("Upload a document on the **Documents** page first.")
+    st.stop()
+
+claim = st.text_area(
+    "Claim to verify",
+    placeholder="e.g. The maximum allowed input voltage on VDD3P3 is 3.6 V.",
+    height=100,
+)
+
+if st.button("Verify claim", type="primary") and claim.strip():
+    with st.spinner("Retrieving evidence and verifying..."):
+        try:
+            r = verify_claim(store, claim.strip())
+        except Exception as e:
+            st.error(f"Error: {e}")
+            st.stop()
+
+    c1, c2 = st.columns(2)
+    c1.metric("Verdict", r["verdict"].replace("_", " "))
+    c2.metric("Risk level", r["risk"])
+
+    box = {"SUPPORTED": st.success, "CONTRADICTED": st.error,
+           "NOT_ENOUGH_EVIDENCE": st.warning}[r["verdict"]]
+    box(r["reason"] or "No explanation returned.")
+
+    if r["risk_reasons"]:
+        st.subheader("Risk flags")
+        for reason in r["risk_reasons"]:
+            st.markdown(f"- {reason}")
+
+    if r["sources"]:
+        st.subheader("Evidence")
+        for i, h in enumerate(r["sources"], 1):
+            star = " ⭐ cited by verifier" if r["evidence_index"] == i else ""
+            with st.expander(f"[{i}] {h['doc_id']} · page {h['page']} · similarity {h['score']}{star}"):
+                st.text(h["text"])
