@@ -2,8 +2,6 @@
 import json
 import re
 
-from src.llm import chat
-
 MIN_SCORE = 0.3
 VERDICTS = {"SUPPORTED", "CONTRADICTED", "NOT_ENOUGH_EVIDENCE"}
 
@@ -17,11 +15,13 @@ Reply with ONLY a JSON object:
 {"verdict": "SUPPORTED|CONTRADICTED|NOT_ENOUGH_EVIDENCE", "evidence_index": <source number or null>, "reason": "<one sentence>"}"""
 
 UNITS = r"GHz|MHz|kHz|Hz|mV|mA|mW|µA|uA|µs|us|ms|dBm|ksps|Msps|KB|MB|°C|°F|V|A|W|s|%|Ω"
-NUM_UNIT = re.compile(rf"[-+]?\d+(?:\.\d+)?\s*(?:{UNITS})(?![A-Za-z])")
+QUANTITY = re.compile(rf"([-+]?\d+(?:\.\d+)?)\s*({UNITS})(?![A-Za-z])")
+UNIT_TOKEN = re.compile(rf"(?<![A-Za-z])({UNITS})(?![A-Za-z])")
 NUM_ANY = re.compile(r"(?<![A-Za-z\d.])[-+]?\d+(?:\.\d+)?")
 RISKY_WORDS = re.compile(
     r"\b(always|never|guaranteed?|safe|unlimited|no limit|any condition|all conditions)\b", re.I
 )
+UNIT_WINDOW = 25  # chars after a number in which its unit must appear (table layouts split them)
 
 
 def normalize(text: str) -> str:
@@ -34,6 +34,32 @@ def normalize(text: str) -> str:
 def extract_numbers(text: str) -> set[float]:
     """Absolute numeric values in the text (sign ignored to tolerate dash variants)."""
     return {abs(float(m)) for m in NUM_ANY.findall(normalize(text))}
+
+
+def quantities(text: str) -> set[tuple[float, str]]:
+    """(value, unit) pairs such as (3.6, 'V')."""
+    return {(abs(float(v)), u) for v, u in QUANTITY.findall(normalize(text))}
+
+
+def quantity_in_evidence(value: float, unit: str, evidence: str) -> bool:
+    """True if `value` appears in the evidence with `unit` shortly after it."""
+    ev = normalize(evidence)
+    for m in NUM_ANY.finditer(ev):
+        if abs(float(m.group())) != value:
+            continue
+        window = ev[m.end(): m.end() + UNIT_WINDOW]
+        if any(u.group(1) == unit for u in UNIT_TOKEN.finditer(window)):
+            return True
+    return False
+
+
+def find_missing(claim: str, evidence: str) -> list[str]:
+    """Claim values (with units where given) that the evidence does not contain."""
+    q = quantities(claim)
+    missing = [f"{v:g} {u}" for v, u in sorted(q) if not quantity_in_evidence(v, u, evidence)]
+    bare = extract_numbers(claim) - {v for v, _ in q}
+    missing += [f"{n:g}" for n in sorted(bare - extract_numbers(evidence))]
+    return missing
 
 
 def parse_verdict(raw: str) -> dict:
@@ -56,17 +82,18 @@ def parse_verdict(raw: str) -> dict:
 
 def assess_risk(verdict: str, claim: str, evidence_text: str) -> dict:
     """Deterministic checks that do not trust the LLM."""
-    missing = sorted(extract_numbers(claim) - extract_numbers(evidence_text))
-    has_electrical = bool(NUM_UNIT.search(normalize(claim)))
+    missing = find_missing(claim, evidence_text)
+    has_electrical = bool(quantities(claim))
     risky = sorted({m.lower() for m in RISKY_WORDS.findall(claim)})
 
     reasons = []
     if missing:
-        reasons.append("Numbers in the claim not found in the retrieved evidence: "
-                       + ", ".join(f"{n:g}" for n in missing))
+        reasons.append("Values in the claim not found in the retrieved evidence: " + ", ".join(missing))
         if verdict == "SUPPORTED":
             reasons.append("The model said SUPPORTED, but the numeric check disagrees.")
-    if verdict != "SUPPORTED" and has_electrical:
+    if verdict == "CONTRADICTED":
+        reasons.append("The retrieved evidence contradicts this claim.")
+    elif verdict == "NOT_ENOUGH_EVIDENCE" and has_electrical:
         reasons.append("Unverified electrical/physical value: check the datasheet manually.")
     if risky:
         reasons.append("Absolute wording used: " + ", ".join(risky))
@@ -81,6 +108,8 @@ def assess_risk(verdict: str, claim: str, evidence_text: str) -> dict:
 
 
 def verify_claim(store, claim: str, k: int = 5) -> dict:
+    from src.llm import chat  # imported lazily so the pure functions above stay testable in CI
+
     hits = [h for h in store.query(claim, k=k) if h["score"] >= MIN_SCORE]
 
     if hits:
