@@ -39,8 +39,12 @@ def create_document_id(filename: str) -> str:
         stem
     ).strip("_") or "document"
 
+    normalized_filename = str(filename).replace(
+    "\\", "/"
+    ).casefold()
+
     digest = hashlib.sha256(
-        name.casefold().encode("utf-8")
+    normalized_filename.encode("utf-8")
     ).hexdigest()[:10]
 
     return f"{safe_stem}_{digest}"
