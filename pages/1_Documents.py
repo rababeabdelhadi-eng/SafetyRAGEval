@@ -1,44 +1,253 @@
+
 import pandas as pd
 import streamlit as st
 
 from src.ingest import load_document
 from src.store import VectorStore
 
-st.set_page_config(page_title="Documents | SafetyRAG-Eval", page_icon="📄", layout="wide")
-st.title("📄 Documents")
+st.set_page_config(
+    page_title="Documents | SafetyRAG-Eval",
+    page_icon="📄",
+    layout="wide"
+)
+
+# --------------------------------------------------
+# PAGE HEADER
+# --------------------------------------------------
+
+st.title("📄 Document Intelligence")
+
+st.caption(
+    "Upload, process, index and inspect embedded systems "
+    "datasheets and technical specifications."
+)
+
+st.divider()
+
+# --------------------------------------------------
+# SESSION INITIALIZATION
+# --------------------------------------------------
 
 if "docs" not in st.session_state:
     st.session_state["docs"] = {}
+
 if "store" not in st.session_state:
     st.session_state["store"] = VectorStore()
 
-files = st.file_uploader(
-    "Upload datasheets / specifications",
-    type=["pdf", "txt", "md"],
-    accept_multiple_files=True,
+docs = st.session_state["docs"]
+store = st.session_state["store"]
+
+
+# --------------------------------------------------
+# DOCUMENT UPLOAD
+# --------------------------------------------------
+
+st.subheader("1. Upload technical documents")
+
+st.info(
+    "Supported formats: PDF, TXT and Markdown. "
+    "PDF text extraction is performed using PyMuPDF."
 )
 
-for f in files or []:
-    if f.name not in st.session_state["docs"]:
-        with st.spinner(f"Parsing and indexing {f.name} (first run downloads the embedding model)..."):
-            chunks = load_document(f.name, f.getvalue())
-            st.session_state["store"].add(chunks)
-            st.session_state["docs"][f.name] = chunks
+uploaded_files = st.file_uploader(
+    "Select datasheets or specification files",
+    type=["pdf", "txt", "md"],
+    accept_multiple_files=True,
+    help="Upload embedded systems documentation for analysis."
+)
 
-docs = st.session_state["docs"]
+if uploaded_files:
+
+    for file in uploaded_files:
+
+        if file.name in docs:
+            st.warning(f"{file.name} is already indexed.")
+            continue
+
+        with st.spinner(f"Processing {file.name}..."):
+
+            try:
+                file_bytes = file.getvalue()
+
+                if not file_bytes:
+                    st.error(f"{file.name}: Empty file.")
+                    continue
+
+                chunks = load_document(file.name, file_bytes)
+
+                if not chunks:
+                    st.warning(
+                        f"{file.name}: No extractable text found. "
+                        "The document may contain scanned images."
+                    )
+                    continue
+
+                store.add(chunks)
+
+                docs[file.name] = chunks
+
+                st.success(
+                    f"Successfully indexed {file.name}: "
+                    f"{len(chunks)} chunks."
+                )
+
+            except Exception as error:
+                st.error(
+                    f"Could not process {file.name}: {error}"
+                )
+
+
+# --------------------------------------------------
+# DOCUMENT STATISTICS
+# --------------------------------------------------
+
+st.divider()
+
+st.subheader("2. Document statistics")
+
 if not docs:
-    st.info("No documents yet. Upload a PDF datasheet to begin.")
-else:
-    rows = [
-        {"Document": name, "Pages": len({c.page for c in ch}), "Chunks": len(ch),
-         "Characters": sum(len(c.text) for c in ch)}
-        for name, ch in docs.items()
-    ]
-    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
 
-    st.subheader("🔎 Test retrieval")
-    q = st.text_input("Try a query", placeholder="e.g. maximum operating voltage")
-    if q:
-        for h in st.session_state["store"].query(q, k=3):
-            with st.expander(f"{h['doc_id']} · page {h['page']} · similarity {h['score']}"):
-                st.text(h["text"])
+    st.info("No documents indexed yet. Upload a document above.")
+
+else:
+
+    total_documents = len(docs)
+
+    total_chunks = sum(
+        len(chunks) for chunks in docs.values()
+    )
+
+    total_pages = sum(
+        len(set(chunk.page for chunk in chunks))
+        for chunks in docs.values()
+    )
+
+    c1, c2, c3 = st.columns(3)
+
+    c1.metric("Indexed documents", total_documents)
+    c2.metric("Total chunks", total_chunks)
+    c3.metric("Extracted pages", total_pages)
+
+    # --------------------------------------------------
+    # DOCUMENT INVENTORY
+    # --------------------------------------------------
+
+    st.subheader("Document inventory")
+
+    rows = []
+
+    for name, chunks in docs.items():
+
+        rows.append({
+            "Filename": name,
+            "Document ID": chunks[0].doc_id,
+            "Pages": len(set(c.page for c in chunks)),
+            "Chunks": len(chunks),
+            "Characters": sum(len(c.text) for c in chunks)
+        })
+
+    df = pd.DataFrame(rows)
+
+    st.dataframe(
+        df,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    # --------------------------------------------------
+    # DOCUMENT PREVIEW
+    # --------------------------------------------------
+
+    st.subheader("3. Inspect document evidence")
+
+    selected_doc = st.selectbox(
+        "Select a document",
+        list(docs.keys())
+    )
+
+    selected_chunks = docs[selected_doc]
+
+    selected_page = st.selectbox(
+        "Select a page",
+        sorted(set(c.page for c in selected_chunks))
+    )
+
+    page_chunks = [
+        c for c in selected_chunks
+        if c.page == selected_page
+    ]
+
+    for index, chunk in enumerate(page_chunks, 1):
+
+        with st.expander(
+            f"Evidence chunk {index} · {len(chunk.text)} characters"
+        ):
+            st.text(chunk.text)
+
+
+    # --------------------------------------------------
+    # RETRIEVAL TEST
+    # --------------------------------------------------
+
+    st.divider()
+
+    st.subheader("4. Test semantic retrieval")
+
+    question = st.text_input(
+        "Enter an engineering search query",
+        placeholder="Example: Maximum recommended operating voltage"
+    )
+
+    if st.button("Search documentation", type="primary"):
+
+        if not question.strip():
+
+            st.warning("Please enter a search query.")
+
+        else:
+
+            with st.spinner("Searching indexed documentation..."):
+
+                try:
+
+                    results = store.query(
+                        question,
+                        k=5,
+                        doc_id=docs[selected_doc][0].doc_id
+                    )
+
+                    if not results:
+
+                        st.warning("No relevant evidence retrieved.")
+
+                    else:
+
+                        st.success(
+                            f"Retrieved {len(results)} evidence passages."
+                        )
+
+                        for index, hit in enumerate(results, 1):
+
+                            with st.expander(
+                                f"Result {index} | "
+                                f"Page {hit['page']} | "
+                                f"Similarity {hit['score']:.3f}"
+                            ):
+
+                                st.write(hit["text"])
+
+                except Exception as error:
+
+                    st.error(f"Retrieval failed: {error}")
+
+
+# --------------------------------------------------
+# FOOTER
+# --------------------------------------------------
+
+st.divider()
+
+st.caption(
+    "SafetyRAG-Eval | Document Intelligence Module | "
+    "Evidence extraction and semantic indexing"
+)
