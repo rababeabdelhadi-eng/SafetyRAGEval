@@ -7,27 +7,29 @@ from groq import Groq
 
 load_dotenv()
 
-MODEL = "llama-3.3-70b-versatile"
+DEFAULT_MODEL = "openai/gpt-oss-20b"  # override via secret GROQ_MODEL if needed
 
 
-def get_api_key() -> str | None:
+def _secret(name: str) -> str | None:
     try:
-        return st.secrets["GROQ_API_KEY"]
+        return st.secrets[name]
     except Exception:
-        return os.getenv("GROQ_API_KEY")
+        return os.getenv(name)
 
 
-def chat(system: str, user: str, temperature: float = 0.0, max_tokens: int = 700) -> str:
-    key = get_api_key()
+def chat(system: str, user: str, temperature: float = 0.0, max_tokens: int = 1500) -> str:
+    key = _secret("GROQ_API_KEY")
     if not key:
         raise RuntimeError("GROQ_API_KEY is not set. Add it in Streamlit Settings -> Secrets.")
+    model = _secret("GROQ_MODEL") or DEFAULT_MODEL
     resp = Groq(api_key=key).chat.completions.create(
-        model=MODEL,
+        model=model,
         messages=[
             {"role": "system", "content": system},
             {"role": "user", "content": user},
         ],
         temperature=temperature,
-        max_tokens=max_tokens,
+        max_tokens=max_tokens,  # reasoning tokens count toward this limit
+        extra_body={"reasoning_effort": "low"},
     )
-    return resp.choices[0].message.content.strip()
+    return (resp.choices[0].message.content or "").strip()
