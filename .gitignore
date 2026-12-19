@@ -1,0 +1,24 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Environment variables and API secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# ChromaDB local storage
+chroma_db/
+
+# Generated files
+*.log
+.DS_Store
