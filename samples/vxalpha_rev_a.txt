@@ -1,0 +1,22 @@
+VX-Alpha Microcontroller Datasheet, Revision A
+
+Power supply
+The device is powered from a single external rail. The recommended power supply voltage range is 1.8 V to 3.6 V on all supply pins. The core regulator output is 1.2 V. Brown-out reset triggers when the supply drops below 1.7 V.
+
+Absolute maximum ratings
+Stresses beyond these limits may cause permanent damage to the device. The absolute maximum allowed input voltage is 4.0 V. The maximum cumulative output current is 120 mA. Storage temperature is -55 °C to 150 °C.
+
+Operating temperature
+The operating temperature range is -40 °C to 85 °C for all package variants.
+
+Current consumption
+Active mode current consumption is 25 mA with the radio idle. Deep sleep current consumption is 5 µA with the real-time clock running.
+
+Clock frequency
+The CPU clock frequency is up to 80 MHz. The external crystal oscillator frequency is 16 MHz.
+
+Wi-Fi radio
+Wi-Fi transmit power is 18 dBm in the highest rate mode. Receiver sensitivity is -95 dBm.
+
+Memory
+The device integrates 256 KB of SRAM and 512 KB of flash memory.
