@@ -1,0 +1,75 @@
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+from src.drift import PARAMS, detect_drift
+from src.ingest import load_document
+from src.store import VectorStore
+
+st.set_page_config(page_title="Drift | SafetyRAG-Eval", page_icon="🔀", layout="wide")
+st.title("🔀 Specification Drift")
+st.caption("Compares key parameters between two revisions of a specification.")
+
+if "docs" not in st.session_state:
+    st.session_state["docs"] = {}
+if "store" not in st.session_state:
+    st.session_state["store"] = VectorStore()
+docs, store = st.session_state["docs"], st.session_state["store"]
+
+SAMPLES = Path(__file__).resolve().parent.parent / "samples"
+
+if st.button("Load demo revisions (VX-Alpha rev A and rev B)"):
+    for p in sorted(SAMPLES.glob("vxalpha_rev_*.txt")):
+        if p.name not in docs:
+            chunks = load_document(p.name, p.read_bytes())
+            store.add(chunks)
+            docs[p.name] = chunks
+    st.success("Demo revisions loaded.")
+
+names = list(docs)
+if len(names) < 2:
+    st.info("Upload two revisions on the **Documents** page, or load the demo revisions above.")
+    st.stop()
+
+c1, c2 = st.columns(2)
+old_name = c1.selectbox("Old revision", names, index=0)
+new_name = c2.selectbox("New revision", names, index=1)
+selected = st.multiselect("Parameters to compare", list(PARAMS), default=list(PARAMS))
+
+if st.button("Compare revisions", type="primary"):
+    if old_name == new_name:
+        st.warning("Choose two different documents.")
+        st.stop()
+
+    rows = detect_drift(store, docs[old_name][0].doc_id, docs[new_name][0].doc_id, selected)
+
+    changed = [r for r in rows if r["status"] in ("CHANGED", "ONLY IN ONE REVISION")]
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Parameters compared", len(rows))
+    m2.metric("Changed", len(changed))
+    m3.metric("High-severity changes", sum(r["severity"] == "HIGH" for r in changed))
+
+    icon = {"HIGH": "🔴 HIGH", "MEDIUM": "🟠 MEDIUM", "-": "-"}
+    df = pd.DataFrame([{
+        "Parameter": r["parameter"],
+        "Status": r["status"],
+        "Severity": icon[r["severity"]],
+        "Removed / old": r["removed"],
+        "Added / new": r["added"],
+        "Old pages": r["old_pages"],
+        "New pages": r["new_pages"],
+    } for r in rows])
+    st.dataframe(df, use_container_width=True, hide_index=True)
+
+    if changed:
+        st.subheader("Evidence for changed parameters")
+        for r in changed:
+            with st.expander(f"{r['parameter']}: {r['status']}"):
+                left, right = st.columns(2)
+                left.markdown(f"**{old_name}**")
+                for h in r["old_hits"]:
+                    left.text(f"[page {h['page']}, similarity {h['score']}]\n{h['text']}")
+                right.markdown(f"**{new_name}**")
+                for h in r["new_hits"]:
+                    right.text(f"[page {h['page']}, similarity {h['score']}]\n{h['text']}")
