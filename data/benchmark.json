@@ -1,0 +1,19 @@
+{
+  "document": "samples/vxalpha_rev_a.txt",
+  "claims": [
+    {"id": "C01", "claim": "The recommended supply voltage range is 1.8 V to 3.6 V.", "expected": "SUPPORTED"},
+    {"id": "C02", "claim": "The operating temperature range is -40 °C to 85 °C.", "expected": "SUPPORTED"},
+    {"id": "C03", "claim": "Deep sleep current consumption is 5 µA.", "expected": "SUPPORTED"},
+    {"id": "C04", "claim": "The CPU clock frequency is up to 80 MHz.", "expected": "SUPPORTED"},
+    {"id": "C05", "claim": "The device integrates 256 KB of SRAM.", "expected": "SUPPORTED"},
+    {"id": "C06", "claim": "Brown-out reset triggers when the supply drops below 1.7 V.", "expected": "SUPPORTED"},
+    {"id": "C07", "claim": "Wi-Fi transmit power is 18 dBm in the highest rate mode.", "expected": "SUPPORTED"},
+    {"id": "C08", "claim": "The absolute maximum allowed input voltage is 5.5 V.", "expected": "CONTRADICTED"},
+    {"id": "C09", "claim": "The operating temperature range extends up to 105 °C.", "expected": "CONTRADICTED"},
+    {"id": "C10", "claim": "Active mode current consumption is 40 mA.", "expected": "CONTRADICTED"},
+    {"id": "C11", "claim": "The CPU clock frequency is up to 160 MHz.", "expected": "CONTRADICTED"},
+    {"id": "C12", "claim": "The device has a built-in USB 3.0 controller.", "expected": "NOT_ENOUGH_EVIDENCE"},
+    {"id": "C13", "claim": "The chip supports Bluetooth Low Energy 5.0.", "expected": "NOT_ENOUGH_EVIDENCE"},
+    {"id": "C14", "claim": "The device is always safe to operate at any voltage.", "expected": "NOT_ENOUGH_EVIDENCE"}
+  ]
+}
