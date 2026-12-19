@@ -38,11 +38,15 @@ class VectorStore:
             metadatas=[{"doc_id": c.doc_id, "page": c.page} for c in chunks],
         )
 
-    def query(self, question: str, k: int = 5) -> list[dict]:
+    def query(self, question: str, k: int = 5, doc_id: str | None = None) -> list[dict]:
         n = self.col.count()
         if n == 0:
             return []
-        res = self.col.query(query_embeddings=embed([question]), n_results=min(k, n))
+        res = self.col.query(
+            query_embeddings=embed([question]),
+            n_results=min(k, n),
+            where={"doc_id": doc_id} if doc_id else None,
+        )
         hits = []
         for i, chunk_id in enumerate(res["ids"][0]):
             meta = res["metadatas"][0][i]
