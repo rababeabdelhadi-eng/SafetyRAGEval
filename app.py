@@ -31,14 +31,13 @@ with st.sidebar:
 
 # ---- Custom navigation
 pages = [
-    st.Page("pages/6_Dashboard.py", title="Dashboard", icon=":material/dashboard:", default=True),
-    st.Page("pages/1_Documents.py", title="Document Library", icon=":material/folder_open:"),
-    st.Page("pages/2_Ask.py", title="Evidence Q&A", icon=":material/chat:"),
-    st.Page("pages/3_Verify.py", title="Claim Verification", icon=":material/shield_check:"),
-    st.Page("pages/4_Drift.py", title="Specification Drift", icon=":material/compare_arrows:"),
-    st.Page("pages/5_Benchmark.py", title="Benchmark & Evaluation", icon=":material/analytics:"),
+    st.Page("pages/6_Dashboard.py", title="Dashboard", icon="📊", default=True),
+    st.Page("pages/1_Documents.py", title="Document Library", icon="📁"),
+    st.Page("pages/2_Ask.py", title="Evidence Q&A", icon="💬"),
+    st.Page("pages/3_Verify.py", title="Claim Verification", icon="🛡️"),
+    st.Page("pages/4_Drift.py", title="Specification Drift", icon="🔀"),
+    st.Page("pages/5_Benchmark.py", title="Benchmark & Evaluation", icon="📈"),
 ]
-
 navigation = st.navigation(pages)
 
 with st.sidebar:
