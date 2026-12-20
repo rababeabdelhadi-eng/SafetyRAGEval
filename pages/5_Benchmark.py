@@ -76,12 +76,26 @@ if bench:
             "Unsafe pass = an unsupported claim the system did not flag. "
             "Numeric-guard catch = the model said SUPPORTED but the code check found a missing value."
     )
-
+    sec = lambda x: "n/a" if x is None else f"{x:.1f}s"
+    st.markdown("**RAG quality metrics**")
+    q1, q2, q3, q4, q5, q6 = st.columns(6)
+    q1.metric("Hit rate@1", pct(m.get("hit_rate_at_1")))
+    q2.metric("Hit rate@3", pct(m.get("hit_rate_at_3")))
+    q3.metric("MRR", "n/a" if m.get("mrr") is None else f"{m['mrr']:.2f}")
+    q4.metric("Groundedness", pct(m.get("groundedness")))
+    q5.metric("Abstention accuracy", pct(m.get("abstention_accuracy")))
+    q6.metric("Latency avg / max", f"{sec(m.get('latency_avg'))} / {sec(m.get('latency_max'))}")
+    st.caption(
+        "Hit rate / MRR: did a retrieved chunk contain the claim's numbers, and how high was it ranked. "
+        "Groundedness: share of the explanation's numbers and key terms found in the evidence. "
+        "Abstention accuracy: 'not enough evidence' claims correctly refused."
+    )
     df = pd.DataFrame(results)
     df["correct"] = df["verdict"] == df["expected"]
     df["missing_numbers"] = df["missing_numbers"].apply(lambda x: ", ".join(x))
     st.dataframe(
-        df[["id", "claim", "expected", "verdict", "risk", "correct", "missing_numbers", "reason"]],
+        df[["id", "claim", "expected", "verdict", "risk", "correct",
+            "first_relevant_rank", "groundedness", "latency_s", "missing_numbers", "reason"]],
         use_container_width=True,
         hide_index=True,
         column_config={
@@ -94,6 +108,11 @@ if bench:
             "verdict": st.column_config.TextColumn("Actual verdict"),
             "risk": st.column_config.TextColumn("Risk level"),
             "correct": st.column_config.CheckboxColumn("Correct result"),
+            "first_relevant_rank": st.column_config.NumberColumn(
+                "Evidence rank", help="1 = best. 0 = evidence not retrieved. Blank = not applicable."
+            ),
+            "groundedness": st.column_config.NumberColumn("Groundedness", format="percent"),
+            "latency_s": st.column_config.NumberColumn("Latency (s)", format="%.2f"),
             "missing_numbers": st.column_config.TextColumn(
                 "Missing numeric values",
                 width="medium"
