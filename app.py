@@ -65,7 +65,20 @@ navigation = st.navigation(pages, position="hidden")
 
 # ---- Sidebar links
 with st.sidebar:
-    st.subheader("NAVIGATION")
+    st.markdown(
+        """
+        <div style="
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+            color: #718494;
+            margin: 8px 0 12px 4px;
+        ">
+            WORKSPACE
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     for page in pages:
         st.page_link(
