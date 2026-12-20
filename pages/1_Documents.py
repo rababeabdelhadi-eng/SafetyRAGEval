@@ -140,11 +140,18 @@ else:
         for chunks in docs.values()
     )
 
-    c1, c2, c3 = st.columns(3)
+    st.markdown("### Library overview")
 
-    c1.metric("Indexed documents", total_documents)
-    c2.metric("Total chunks", total_chunks)
-    c3.metric("Extracted pages", total_pages)
+    c1, c2, c3 = st.columns(3)
+    
+    with c1:
+        st.metric("Indexed documents", total_documents)
+    
+    with c2:
+        st.metric("Evidence chunks", total_chunks)
+    
+    with c3:
+        st.metric("Extracted pages", total_pages)
 
     # --------------------------------------------------
     # DOCUMENT INVENTORY
