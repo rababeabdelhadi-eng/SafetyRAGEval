@@ -205,7 +205,11 @@ else:
     # DOCUMENT PREVIEW
     # --------------------------------------------------
 
-    st.subheader("3. Inspect document evidence")
+    st.subheader("3. Evidence explorer")
+    st.caption(
+        "Inspect extracted specification content by document and page. "
+        "Each passage retains its source provenance."
+    )
 
     selected_doc = st.selectbox(
         "Select a document",
