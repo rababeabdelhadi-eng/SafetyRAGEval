@@ -125,9 +125,16 @@ if st.button("Compare revisions", type="primary"):
     )
     changed = [r for r in rows if r["status"] in ("CHANGED", "ONLY IN ONE REVISION")]
     m1, m2, m3 = st.columns(3)
-    m1.metric("Parameters compared", len(rows))
-    m2.metric("Changed", len(changed))
-    m3.metric("High-severity changes", sum(r["severity"] == "HIGH" for r in changed))
+
+    with m1:
+        st.metric("Parameters analyzed", len(rows))
+    
+    with m2:
+        st.metric("Detected changes", len(changed))
+    
+    with m3:
+        high_count = sum(r["severity"] == "HIGH" for r in changed)
+        st.metric("High-risk changes", high_count)
     high_changes = [
     r for r in changed
     if r["severity"] == "HIGH"
