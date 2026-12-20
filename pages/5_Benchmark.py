@@ -55,6 +55,9 @@ if st.button("Run benchmark", type="primary"):
 
 bench = st.session_state.get("bench")
 if bench:
+    st.divider()
+    st.subheader("2. Benchmark evaluation results")
+
     m, results = bench["metrics"], bench["results"]
     pct = lambda x: "n/a" if x is None else f"{x:.0%}"
 
