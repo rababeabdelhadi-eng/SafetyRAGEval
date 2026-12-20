@@ -76,7 +76,7 @@ if st.button("Compare revisions", type="primary"):
     st.dataframe(df, use_container_width=True, hide_index=True)
 
     if not changed:
-    st.success("No specification changes detected in the selected parameters.")
+        st.success("No specification changes detected in the selected parameters.")
 
     if changed:
         st.subheader("Evidence for changed parameters")
