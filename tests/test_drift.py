@@ -1,5 +1,5 @@
 from src.drift import detect_drift, value_units
-
+import pytest
 
 class FakeStore:
     def __init__(self, texts):
@@ -42,3 +42,16 @@ def test_missing_in_one_revision():
 def test_not_found_in_either():
     row = detect_drift(FakeStore({}), "a", "b", ["Supply voltage"])[0]
     assert row["status"] == "NOT FOUND"
+
+def test_unknown_parameter_is_rejected():
+    store = FakeStore({})
+
+    with pytest.raises(ValueError, match="Unknown parameter"):
+        detect_drift(store, "rev1", "rev2", ["Unknown parameter"])
+
+
+def test_invalid_k_is_rejected():
+    store = FakeStore({})
+
+    with pytest.raises(ValueError, match="k must be positive"):
+        detect_drift(store, "rev1", "rev2", ["Supply voltage"], k=0)
