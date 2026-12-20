@@ -83,10 +83,31 @@ if len(names) < 2:
     st.info("Upload two revisions on the **Documents** page, or load the demo revisions above.")
     st.stop()
 
+st.divider()
+st.subheader("2. Configure revision comparison")
+
 c1, c2 = st.columns(2)
-old_name = c1.selectbox("Old revision", names, index=0)
-new_name = c2.selectbox("New revision", names, index=1)
-selected = st.multiselect("Parameters to compare", list(PARAMS), default=list(PARAMS))
+
+with c1:
+    old_name = st.selectbox(
+        "Older specification (Revision A)",
+        names,
+        index=0
+    )
+
+with c2:
+    new_name = st.selectbox(
+        "Newer specification (Revision B)",
+        names,
+        index=1
+    )
+
+selected = st.multiselect(
+    "Engineering parameters to compare",
+    list(PARAMS),
+    default=list(PARAMS),
+    help="Select the specification parameters you want to audit."
+)
 
 if st.button("Compare revisions", type="primary"):
     if old_name == new_name:
