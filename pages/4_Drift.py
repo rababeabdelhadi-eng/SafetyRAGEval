@@ -27,6 +27,36 @@ if st.button("Load demo revisions (VX-Alpha rev A and rev B)"):
             docs[p.name] = chunks
     st.success("Demo revisions loaded.")
 
+st.subheader("Upload your own revisions")
+
+old_file = st.file_uploader(
+    "Upload old specification (Revision A)",
+    type=["pdf", "txt"],
+    key="drift_old_upload",
+)
+
+new_file = st.file_uploader(
+    "Upload new specification (Revision B)",
+    type=["pdf", "txt"],
+    key="drift_new_upload",
+)
+
+if st.button("Add uploaded revisions"):
+    if old_file is None or new_file is None:
+        st.warning("Please upload both revisions.")
+    elif old_file.name == new_file.name:
+        st.warning("Please use different filenames for the two revisions.")
+    else:
+        for uploaded_file in (old_file, new_file):
+            chunks = load_document(
+                uploaded_file.name,
+                uploaded_file.getvalue()
+            )
+            store.add(chunks)
+            docs[uploaded_file.name] = chunks
+
+        st.success("Both revisions uploaded and indexed successfully.")
+
 names = list(docs)
 if len(names) < 2:
     st.info("Upload two revisions on the **Documents** page, or load the demo revisions above.")
