@@ -62,21 +62,38 @@ new_file = st.file_uploader(
     key="drift_new_upload",
 )
 
-if st.button("Add uploaded revisions"):
+if st.button("Prepare revisions", type="primary"):
     if old_file is None or new_file is None:
         st.warning("Please upload both revisions.")
     elif old_file.name == new_file.name:
         st.warning("Please use different filenames for the two revisions.")
     else:
-        for uploaded_file in (old_file, new_file):
-            chunks = load_document(
-                uploaded_file.name,
-                uploaded_file.getvalue()
+        try:
+            old_chunks = load_document(
+                old_file.name,
+                old_file.getvalue()
             )
-            store.add(chunks)
-            docs[uploaded_file.name] = chunks
 
-        st.success("Both revisions uploaded and indexed successfully.")
+            new_chunks = load_document(
+                new_file.name,
+                new_file.getvalue()
+            )
+
+            store.add(old_chunks)
+            store.add(new_chunks)
+
+            docs[old_file.name] = old_chunks
+            docs[new_file.name] = new_chunks
+
+            st.session_state["drift_pair"] = {
+                "old": old_file.name,
+                "new": new_file.name,
+            }
+
+            st.success("Both revisions are ready for automatic comparison.")
+
+        except Exception as e:
+            st.error(f"Could not prepare revisions: {e}")
 
 names = list(docs)
 if len(names) < 2:
