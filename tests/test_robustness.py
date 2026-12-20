@@ -294,3 +294,122 @@ def test_whitespace_question_is_not_sent_to_model(fake_llm):
     fake_llm.reply = "VCC is 3.3 V [1]."
     answer_question(FakeStore([hit()]), "   ")
     assert not fake_llm.calls
+
+
+# ---------- B4 (service side): src/llm.py error handling
+# src.llm is imported with fake streamlit, dotenv and groq: no real service or key is used.
+FAKE_KEY = "gsk_" + "x" * 40
+
+
+class APITimeoutError(Exception):
+    pass
+
+
+class AuthenticationError(Exception):
+    pass
+
+
+@pytest.fixture
+def llm(monkeypatch):
+    import importlib
+
+    fake_st = types.ModuleType("streamlit")
+    fake_st.secrets = {}
+    fake_dotenv = types.ModuleType("dotenv")
+    fake_dotenv.load_dotenv = lambda *args, **kwargs: None
+    fake_groq = types.ModuleType("groq")
+    fake_groq.Groq = object
+    monkeypatch.setitem(sys.modules, "streamlit", fake_st)
+    monkeypatch.setitem(sys.modules, "dotenv", fake_dotenv)
+    monkeypatch.setitem(sys.modules, "groq", fake_groq)
+    monkeypatch.delitem(sys.modules, "src.llm", raising=False)
+    monkeypatch.setenv("GROQ_API_KEY", FAKE_KEY)
+    monkeypatch.delenv("GROQ_MODEL", raising=False)
+    module = importlib.import_module("src.llm")
+    yield module
+    sys.modules.pop("src.llm", None)
+
+
+@pytest.fixture
+def set_groq(llm, monkeypatch):
+    """Make the fake Groq client raise an error or return a reply."""
+
+    def _set(behaviour):
+        class FakeGroq:
+            def __init__(self, api_key=None, **kwargs):
+                completions = types.SimpleNamespace(create=self._create)
+                self.chat = types.SimpleNamespace(completions=completions)
+
+            @staticmethod
+            def _create(**kwargs):
+                if isinstance(behaviour, Exception):
+                    raise behaviour
+                if isinstance(behaviour, types.SimpleNamespace):
+                    return behaviour
+                message = types.SimpleNamespace(content=behaviour)
+                return types.SimpleNamespace(choices=[types.SimpleNamespace(message=message)])
+
+        monkeypatch.setattr(llm, "Groq", FakeGroq)
+
+    return _set
+
+
+def test_chat_returns_trimmed_text(llm, set_groq):
+    set_groq("  hello  ")
+    assert llm.chat("sys", "user") == "hello"
+
+
+def test_missing_key_gives_clear_error(llm, monkeypatch):
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    with pytest.raises(llm.LLMError, match="GROQ_API_KEY is not set") as err:
+        llm.chat("sys", "user")
+    assert isinstance(err.value, RuntimeError)  # old callers catching RuntimeError still work
+
+
+@pytest.mark.parametrize("error, expected", [
+    (APITimeoutError("Request timed out."), "timed out"),
+    (Exception("Error code: 429 - rate limit exceeded"), "rate-limited"),
+    (AuthenticationError("Error code: 401"), "rejected the API key"),
+    (ConnectionError("connection refused"), "Could not reach"),
+    (RuntimeError("weird failure"), "request failed"),
+])
+def test_service_errors_become_friendly_messages(llm, set_groq, error, expected):
+    set_groq(error)
+    with pytest.raises(llm.LLMError) as err:
+        llm.chat("sys", "user")
+    assert expected in str(err.value)
+    assert "Traceback" not in str(err.value)
+
+
+def test_rate_limit_message_still_triggers_benchmark_retry(llm, set_groq):
+    set_groq(Exception("Error code: 429"))
+    with pytest.raises(llm.LLMError) as err:
+        llm.chat("sys", "user")
+    message = str(err.value)
+    assert "429" in message and "rate" in message.lower()
+
+
+def test_key_is_never_shown_in_errors_or_output(llm, set_groq, monkeypatch, capsys):
+    secret = "plain-secret-value-123"  # a key that no pattern would catch
+    monkeypatch.setenv("GROQ_API_KEY", secret)
+    set_groq(Exception(f"boom with {secret} and {FAKE_KEY} inside"))
+    with pytest.raises(llm.LLMError) as err:
+        llm.chat("sys", "user")
+    shown = str(err.value)
+    assert secret not in shown and FAKE_KEY not in shown
+    captured = capsys.readouterr()
+    assert secret not in captured.out + captured.err
+    assert err.value.__cause__ is None and err.value.__suppress_context__
+
+
+@pytest.mark.parametrize("reply", ["", "   ", None])
+def test_empty_reply_is_unchanged_by_default_and_can_raise(llm, set_groq, reply):
+    set_groq(reply)
+    assert llm.chat("sys", "user") == ""
+    with pytest.raises(llm.LLMError, match="empty response"):
+        llm.chat("sys", "user", raise_on_empty=True)
+
+
+def test_reply_without_choices_is_handled(llm, set_groq):
+    set_groq(types.SimpleNamespace(choices=[]))
+    assert llm.chat("sys", "user") == ""
