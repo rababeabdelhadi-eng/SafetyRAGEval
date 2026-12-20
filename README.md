@@ -11,7 +11,8 @@ query :
 4. What is the maximum cumulative IO output current?
 
 
-<badge>exemple for comparison testing  </badge> [AUTOSAR Classic Platform 4.4.0 (2018).pdf](https://github.com/user-attachments/files/36604566/AUTOSAR.Classic.Platform.4.4.0.2018.pdf)  and [UTOSAR Classic Platform R25-11 (2025)UTOSAR Classic Platform R25-11 (2025).pdf](https://github.com/user-attachments/files/36604567/UTOSAR.Classic.Platform.R25-11.2025.UTOSAR.Classic.Platform.R25-11.2025.pdf)
+<badge>exemple for comparison testing  </badge> [Uploading STM32F103 (2018).pdf…]()  and  [Uploading STM32F103 (2025).pdf…]()
+
 
 
 
