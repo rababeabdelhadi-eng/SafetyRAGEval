@@ -126,7 +126,7 @@ selected = st.multiselect(
     help="Select the specification parameters you want to audit."
 )
 
-if st.button("Compare revisions", type="primary"):
+if st.button("🔍 Analyze specification changes", type="primary"):
     if old_name == new_name:
         st.warning("Choose two different documents.")
         st.stop()
