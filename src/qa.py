@@ -7,6 +7,8 @@ Quote numeric values, units and conditions exactly as written (min/typ/max, temp
 If the sources do not contain the answer, reply exactly: "Not found in the provided documents."
 Do not use outside knowledge. Be concise."""
 
+MIN_SCORE = 0.3  # ignore weak matches
+
 def validate_citations(answer: str, source_count: int) -> str:
     """Reject citations that refer to sources that do not exist."""
 
