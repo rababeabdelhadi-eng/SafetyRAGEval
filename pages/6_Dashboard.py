@@ -3,7 +3,8 @@ import json
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-
+from src.db import fetch_benchmarks, fetch_events
+from src.report import build_report
 from src.db import fetch_benchmarks, fetch_events
 
 st.set_page_config(page_title="Dashboard | SafetyRAG-Eval", page_icon="📈", layout="wide")
@@ -141,3 +142,13 @@ else:
             "risk": st.column_config.TextColumn("Risk Level"),
         },
     )
+    
+# ---- Export
+st.divider()
+st.subheader("Export")
+st.download_button(
+    "📄 Download PDF audit report",
+    data=build_report(events.to_dict("records"), runs),
+    file_name="safetyrag_audit_report.pdf",
+    mime="application/pdf",
+)
