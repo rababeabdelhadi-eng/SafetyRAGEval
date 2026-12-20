@@ -107,7 +107,12 @@ if bench:
 
 history = fetch_benchmarks()
 if history:
-    st.subheader("Run history")
+    st.divider()
+    st.subheader("3. Historical benchmark runs")
+    st.caption(
+        "Track evaluation performance across previous runs, "
+        "including accuracy, false alarms and unsafe passes."
+    )
     hist = pd.DataFrame(history)[
     ["ts", "model", "n", "accuracy", "recall", "false_alarm", "unsafe_passes", "guard_catches"]
     ].rename(columns={
