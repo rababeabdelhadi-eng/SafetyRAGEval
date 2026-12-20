@@ -3,6 +3,7 @@ import pandas as pd
 import streamlit as st
 
 from src.ingest import load_document
+from src.security import detect_prompt_injection, redact_secrets, validate_upload
 from src.store import VectorStore
 
 st.set_page_config(
@@ -87,8 +88,9 @@ if uploaded_files:
             try:
                 file_bytes = file.getvalue()
 
-                if not file_bytes:
-                    st.error(f"{file.name}: Empty file.")
+                problem = validate_upload(file.name, file_bytes)
+                if problem:
+                    st.error(f"{file.name}: {problem}")
                     continue
 
                 chunks = load_document(file.name, file_bytes)
@@ -103,6 +105,12 @@ if uploaded_files:
                 store.add(chunks)
 
                 docs[file.name] = chunks
+                if detect_prompt_injection(" ".join(c.text for c in chunks)):
+                    st.warning(
+                        f"{file.name}: contains instruction-like text (for example "
+                        "'ignore previous instructions'). It is treated as data, "
+                        "but review the document before trusting answers."
+                    )
 
                 st.success(
                     f"Successfully indexed {file.name}: "
@@ -111,7 +119,7 @@ if uploaded_files:
 
             except Exception as error:
                 st.error(
-                    f"Could not process {file.name}: {error}"
+                    f"Could not process {file.name}: {redact_secrets(error)}"
                 )
 
 
@@ -293,7 +301,7 @@ else:
 
                 except Exception as error:
 
-                    st.error(f"Retrieval failed: {error}")
+                    st.error(f"Retrieval failed: {redact_secrets(error)}")
 
 
 # --------------------------------------------------
