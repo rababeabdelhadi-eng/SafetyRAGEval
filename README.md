@@ -1,3 +1,4 @@
+<img width="1298" height="513" alt="c1" src="https://github.com/user-attachments/assets/ecfa55ec-c171-4fea-b90d-cd5aaac5f5f2" />
 # SafetyRAG-Eval
 ### Evidence-Based Evaluation of AI-Generated Engineering Answers
 
