@@ -21,9 +21,34 @@ if not store or not st.session_state.get("docs"):
     st.warning("Upload a document on the **Documents** page first.")
     st.stop()
 
+st.subheader("Ask an engineering question")
+
+st.markdown(
+    """
+    <div style="
+        background: #FFFFFF;
+        border: 1px solid #DCE5EC;
+        border-left: 5px solid #087F8C;
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+    ">
+        <div style="font-size: 14px; font-weight: 700; color: #172B3A;">
+            Evidence-grounded answers
+        </div>
+        <div style="font-size: 13px; color: #526575; margin-top: 5px;">
+            Ask about operating limits, electrical characteristics,
+            memory specifications or safety requirements.
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
 question = st.text_input(
-    "Engineering question",
-    placeholder="e.g. What is the operating temperature range?",
+    "Your question",
+    placeholder="e.g. What is the maximum operating temperature?",
+    help="Answers are generated using retrieved passages from your indexed documents."
 )
 
 if st.button("Ask", type="primary") and question:
