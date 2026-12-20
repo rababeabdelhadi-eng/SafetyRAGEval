@@ -57,7 +57,7 @@ else:
     rc = verifs["risk"].value_counts().reindex(["LOW", "MEDIUM", "HIGH"], fill_value=0).reset_index()
     rc.columns = ["risk", "count"]
     fig = px.bar(rc, x="risk", y="count", title="Risk levels", color="risk",
-                 color_discrete_map=RISK_COLORS, template="plotly_dark")
+                 color_discrete_map=RISK_COLORS, template="plotly_white")
     fig.update_layout(showlegend=False)
     right.plotly_chart(fig, use_container_width=True)
 
@@ -71,7 +71,7 @@ else:
     details = pd.DataFrame(json.loads(runs[0]["details"]))
     matrix = (pd.crosstab(details["expected"], details["verdict"])
               .reindex(index=LABELS, columns=LABELS, fill_value=0))
-    fig = px.imshow(matrix, text_auto=True, color_continuous_scale="Teal", template="plotly_dark",
+    fig = px.imshow(matrix, text_auto=True, color_continuous_scale="Teal", template="plotly_white",
                     labels=dict(x="Predicted verdict", y="Expected verdict", color="Claims"),
                     title="Latest run: expected vs predicted")
     left.plotly_chart(fig, use_container_width=True)
@@ -81,7 +81,7 @@ else:
     long = hist.melt(id_vars="run", value_vars=["accuracy", "recall", "false_alarm"],
                      var_name="metric", value_name="value")
     fig = px.line(long, x="run", y="value", color="metric", markers=True,
-                  title="Metrics across runs", template="plotly_dark")
+                  title="Metrics across runs", template="plotly_white")
     fig.update_yaxes(range=[0, 1.05], tickformat=".0%")
     fig.update_xaxes(dtick=1)
     right.plotly_chart(fig, use_container_width=True)
