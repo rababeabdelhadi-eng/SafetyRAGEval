@@ -2,8 +2,19 @@ import streamlit as st
 
 from src.qa import answer_question
 
-st.set_page_config(page_title="Ask | SafetyRAG-Eval", page_icon="💬", layout="wide")
-st.title("💬 Ask the Datasheet")
+st.set_page_config(
+    page_title="Evidence Q&A | SafetyRAG-Eval",
+    page_icon="💬",
+    layout="wide"
+)
+
+st.title("💬 Evidence Intelligence")
+st.caption(
+    "Ask engineering questions and receive answers grounded in "
+    "retrieved datasheet passages with traceable source citations."
+)
+
+st.divider()
 
 store = st.session_state.get("store")
 if not store or not st.session_state.get("docs"):
