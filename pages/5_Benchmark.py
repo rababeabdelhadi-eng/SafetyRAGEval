@@ -42,10 +42,10 @@ if bench:
         delta_color="inverse",
     )
     c5.metric("Numeric-guard catches", m["guard_catches"])
-        st.caption(
+    st.caption(
             "Unsafe pass = an unsupported claim the system did not flag. "
             "Numeric-guard catch = the model said SUPPORTED but the code check found a missing value."
-        )
+    )
 
     df = pd.DataFrame(results)
     df["correct"] = df["verdict"] == df["expected"]
