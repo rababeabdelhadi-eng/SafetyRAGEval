@@ -12,21 +12,42 @@ st.set_page_config(
 
 # ---- Custom sidebar branding
 with st.sidebar:
-    st.markdown(
-        """
-        <div style="padding: 12px 0 20px 0;">
-            <div style="font-size: 25px; font-weight: 700;">
-                🛡️ SafetyRAG-Eval
+        st.markdown(
+            """
+            <div style="
+                padding: 18px 12px 22px 12px;
+                margin-bottom: 10px;
+                border-radius: 12px;
+                background: linear-gradient(135deg, #123047, #087F8C);
+            ">
+                <div style="
+                    font-size: 24px;
+                    font-weight: 800;
+                    color: #FFFFFF;
+                    letter-spacing: -0.5px;
+                ">
+                    🛡️ SafetyRAG-Eval
+                </div>
+                <div style="
+                    font-size: 10px;
+                    color: #D8F3F0;
+                    letter-spacing: 1.5px;
+                    margin-top: 7px;
+                ">
+                    ENGINEERING TRUST PLATFORM
+                </div>
+                <div style="
+                    font-size: 11px;
+                    color: #FFFFFF;
+                    opacity: 0.85;
+                    margin-top: 12px;
+                ">
+                    AI Verification · Risk Analysis · Drift Detection
+                </div>
             </div>
-            <div style="font-size: 11px; color: #8B9BAE;
-                        letter-spacing: 1px;">
-                ENGINEERING TRUST PLATFORM
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
+            """,
+            unsafe_allow_html=True,
+      )
     st.divider()
 
 # ---- Custom navigation
