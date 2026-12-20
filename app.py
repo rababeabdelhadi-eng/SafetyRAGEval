@@ -11,43 +11,45 @@ st.set_page_config(
 )
 
 # ---- Custom sidebar branding
+# ---- Custom sidebar branding
 with st.sidebar:
-        st.markdown(
-            """
+    st.markdown(
+        """
+        <div style="
+            padding: 18px 12px 22px 12px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #123047, #087F8C);
+        ">
             <div style="
-                padding: 18px 12px 22px 12px;
-                margin-bottom: 10px;
-                border-radius: 12px;
-                background: linear-gradient(135deg, #123047, #087F8C);
+                font-size: 24px;
+                font-weight: 800;
+                color: #FFFFFF;
+                letter-spacing: -0.5px;
             ">
-                <div style="
-                    font-size: 24px;
-                    font-weight: 800;
-                    color: #FFFFFF;
-                    letter-spacing: -0.5px;
-                ">
-                    🛡️ SafetyRAG-Eval
-                </div>
-                <div style="
-                    font-size: 10px;
-                    color: #D8F3F0;
-                    letter-spacing: 1.5px;
-                    margin-top: 7px;
-                ">
-                    ENGINEERING TRUST PLATFORM
-                </div>
-                <div style="
-                    font-size: 11px;
-                    color: #FFFFFF;
-                    opacity: 0.85;
-                    margin-top: 12px;
-                ">
-                    AI Verification · Risk Analysis · Drift Detection
-                </div>
+                🛡️ SafetyRAG-Eval
             </div>
-            """,
-            unsafe_allow_html=True,
-      )
+            <div style="
+                font-size: 10px;
+                color: #D8F3F0;
+                letter-spacing: 1.5px;
+                margin-top: 7px;
+            ">
+                ENGINEERING TRUST PLATFORM
+            </div>
+            <div style="
+                font-size: 11px;
+                color: #FFFFFF;
+                opacity: 0.85;
+                margin-top: 12px;
+            ">
+                AI Verification · Risk Analysis · Drift Detection
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     st.divider()
 
 # ---- Custom navigation
