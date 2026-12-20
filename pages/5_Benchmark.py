@@ -35,12 +35,17 @@ if bench:
     c1.metric("Verdict accuracy", pct(m["accuracy"]))
     c2.metric("Unsupported claims flagged", pct(m["recall"]))
     c3.metric("False alarms", pct(m["false_alarm"]))
-    c4.metric("Unsafe passes", m["unsafe_passes"])
-    c5.metric("Numeric-guard catches", m["guard_catches"])
-    st.caption(
-        "Unsafe pass = an unsupported claim the system did not flag. "
-        "Numeric-guard catch = the model said SUPPORTED but the code check found a missing value."
+    c4.metric(
+        "Unsafe passes",
+        m["unsafe_passes"],
+        delta="Review required" if m["unsafe_passes"] > 0 else "None detected",
+        delta_color="inverse",
     )
+    c5.metric("Numeric-guard catches", m["guard_catches"])
+        st.caption(
+            "Unsafe pass = an unsupported claim the system did not flag. "
+            "Numeric-guard catch = the model said SUPPORTED but the code check found a missing value."
+        )
 
     df = pd.DataFrame(results)
     df["correct"] = df["verdict"] == df["expected"]
