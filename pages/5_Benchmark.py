@@ -58,5 +58,16 @@ if bench:
 history = fetch_benchmarks()
 if history:
     st.subheader("Run history")
-    hist = pd.DataFrame(history)[["ts", "model", "n", "accuracy", "recall", "false_alarm", "unsafe_passes", "guard_catches"]]
+    hist = pd.DataFrame(history)[
+    ["ts", "model", "n", "accuracy", "recall", "false_alarm", "unsafe_passes", "guard_catches"]
+    ].rename(columns={
+        "ts": "Run time",
+        "model": "Model",
+        "n": "Claims tested",
+        "accuracy": "Accuracy",
+        "recall": "Unsupported claims flagged",
+        "false_alarm": "False alarms",
+        "unsafe_passes": "Unsafe passes",
+        "guard_catches": "Numeric-guard catches",
+    })
     st.dataframe(hist, use_container_width=True, hide_index=True)
