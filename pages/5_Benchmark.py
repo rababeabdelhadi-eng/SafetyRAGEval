@@ -21,10 +21,25 @@ st.caption(
 
 st.divider()
 
+st.subheader("1. Benchmark configuration")
+
 spec = load_benchmark()
 model = _secret("GROQ_MODEL") or DEFAULT_MODEL
-st.write(f"**{len(spec['claims'])} labelled claims** against `{spec['document']}` · model `{model}`")
-st.info("One run uses about one Groq request per claim. Free-tier daily limits apply, so avoid many repeat runs.")
+
+c1, c2 = st.columns(2)
+
+with c1:
+    st.metric("Labelled test claims", len(spec["claims"]))
+
+with c2:
+    st.metric("Evaluation model", model)
+
+st.caption(f"Benchmark document: `{spec['document']}`")
+
+st.info(
+    "Each benchmark run uses approximately one Groq request per claim. "
+    "Free-tier daily limits may apply, so avoid unnecessary repeat runs."
+)
 
 if st.button("Run benchmark", type="primary"):
     bar = st.progress(0.0, text="Starting...")
