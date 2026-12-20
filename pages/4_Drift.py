@@ -27,6 +27,10 @@ if "store" not in st.session_state:
 docs, store = st.session_state["docs"], st.session_state["store"]
 
 st.subheader("1. Upload specification revisions")
+st.caption(
+    "Select the older specification first and the newer specification second. "
+    "The uploaded files will automatically be assigned to Revision A and Revision B."
+)
 
 st.markdown(
     """
