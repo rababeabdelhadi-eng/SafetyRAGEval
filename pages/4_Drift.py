@@ -5,9 +5,20 @@ from src.drift import PARAMS, detect_drift
 from src.ingest import load_document
 from src.store import VectorStore
 
-st.set_page_config(page_title="Drift | SafetyRAG-Eval", page_icon="🔀", layout="wide")
-st.title("🔀 Specification Drift")
-st.caption("Compares key parameters between two revisions of a specification.")
+st.set_page_config(
+    page_title="Specification Drift | SafetyRAG-Eval",
+    page_icon="🔀",
+    layout="wide"
+)
+
+st.title("🔀 Specification Change Intelligence")
+
+st.caption(
+    "Compare engineering specifications across revisions, identify "
+    "changed parameters and prioritize safety-critical differences."
+)
+
+st.divider()
 
 if "docs" not in st.session_state:
     st.session_state["docs"] = {}
