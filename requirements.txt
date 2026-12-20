@@ -9,3 +9,4 @@ pandas
 plotly
 python-dotenv
 pytest
+fpdf2>=2.8
