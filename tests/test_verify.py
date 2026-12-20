@@ -1,4 +1,12 @@
-from src.verify import assess_risk, find_missing, parse_verdict
+
+import pytest
+
+from src.verify import (
+    assess_risk,
+    find_missing,
+    parse_verdict,
+    verify_claim,
+)
 
 EVIDENCE = """Table 5-1. Absolute Maximum Ratings
 Parameter Description Min Max Unit
@@ -41,3 +49,20 @@ def test_parse_verdict_reads_fenced_json():
 
 def test_parse_verdict_falls_back_on_garbage():
     assert parse_verdict("nonsense")["verdict"] == "NOT_ENOUGH_EVIDENCE"
+
+
+def test_verify_claim_rejects_empty_claim():
+    with pytest.raises(ValueError, match="claim"):
+        verify_claim(None, "   ")
+
+
+def test_verify_claim_rejects_non_positive_k():
+    with pytest.raises(ValueError, match="k must be positive"):
+        verify_claim(None, "maximum voltage", k=0)
+
+
+def test_parse_verdict_rejects_boolean_evidence_index():
+    result = parse_verdict(
+        '{"verdict":"SUPPORTED","evidence_index":true,"reason":"ok"}'
+    )
+    assert result["evidence_index"] is None
