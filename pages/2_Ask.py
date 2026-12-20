@@ -69,7 +69,19 @@ if st.button("Ask", type="primary") and question:
     st.markdown(result["answer"])
 
     if result["sources"]:
-        st.subheader("Evidence")
+        st.subheader("Retrieved evidence")
+        st.caption(
+            "Source passages used to support the generated answer. "
+            "Expand a citation to inspect the original extracted text."
+        )
+
         for i, h in enumerate(result["sources"], 1):
-            with st.expander(f"[{i}] {h['doc_id']} · page {h['page']} · similarity {h['score']}"):
-                st.text(h["text"])
+            with st.expander(
+                f"Evidence [{i}] · {h['doc_id']} · Page {h['page']} · "
+                f"Similarity {h['score']:.3f}"
+            ):
+                st.markdown("**Source document:**")
+                st.code(h["doc_id"])
+    
+                st.markdown("**Extracted passage:**")
+                st.write(h["text"])
