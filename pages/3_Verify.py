@@ -34,6 +34,18 @@ if st.button("Verify claim", type="primary") and claim.strip():
     c1, c2 = st.columns(2)
     c1.metric("Verdict", r["verdict"].replace("_", " "))
     c2.metric("Risk level", r["risk"])
+    
+    if r["risk"] == "HIGH":
+        st.error(
+            "🚨 HIGH RISK: This claim requires manual engineering review "
+            "before it can be accepted."
+        )
+    elif r["risk"] == "MEDIUM":
+        st.warning(
+            "⚠️ MEDIUM RISK: Review the flagged wording and supporting evidence."
+        )
+    else:
+        st.success("LOW RISK: No deterministic risk flags detected.")
 
     box = {"SUPPORTED": st.success, "CONTRADICTED": st.error,
            "NOT_ENOUGH_EVIDENCE": st.warning}[r["verdict"]]
