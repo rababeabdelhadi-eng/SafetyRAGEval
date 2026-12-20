@@ -10,6 +10,11 @@ query :
 3. What is the recommended operating voltage range?
 4. What is the maximum cumulative IO output current?
 
+<img width="1347" height="538" alt="c2" src="https://github.com/user-attachments/assets/449d0bc2-d9c3-4942-af27-1ba42ffd740c" />
+<img width="1298" height="513" alt="c1" src="https://github.com/user-attachments/assets/0a655f3f-8885-4e78-b2cd-e64e5ec48467" />
+<img width="1337" height="559" alt="c3" src="https://github.com/user-attachments/assets/4e134daa-af8a-4e73-a221-9828bfb92fae" />
+
+
 
 <badge>exemple for comparison testing  </badge> [Uploading STM32F103 (2018).pdf…]()  and  [Uploading STM32F103 (2025).pdf…]()
 
