@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import pandas as pd
 import streamlit as st
 
@@ -18,16 +16,6 @@ if "store" not in st.session_state:
 docs, store = st.session_state["docs"], st.session_state["store"]
 
 SAMPLES = Path(__file__).resolve().parent.parent / "samples"
-
-if st.button("Load demo revisions (VX-Alpha rev A and rev B)"):
-    for p in sorted(SAMPLES.glob("vxalpha_rev_*.txt")):
-        if p.name not in docs:
-            chunks = load_document(p.name, p.read_bytes())
-            store.add(chunks)
-            docs[p.name] = chunks
-    st.success("Demo revisions loaded.")
-
-st.subheader("Upload your own revisions")
 
 old_file = st.file_uploader(
     "Upload old specification (Revision A)",
