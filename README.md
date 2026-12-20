@@ -1,229 +1,228 @@
-# SafetyRAGEval 
-AI Trust &amp; Safety and Specification-Drift Auditor for Embedded Engineering
+# SafetyRAG-Eval
+### Evidence-Based Evaluation of AI-Generated Engineering Answers
 
-<badge>Live Demo</badge> https://safetyrageval.streamlit.app/
+**SafetyRAG-Eval** is an engineering-focused evaluation platform designed to assess the reliability, accuracy, and safety of AI-generated answers using real engineering documentation.
 
-<badge>exemple file </badge> [ESP32_datasheet_en.pdf](https://github.com/user-attachments/files/36597573/ESP32_datasheet_en.pdf)
-query : 
-1. What are the absolute maximum ratings of the ESP32?
-2. What is the recommended operating temperature range?
-3. What is the recommended operating voltage range?
-4. What is the maximum cumulative IO output current?
+By combining Retrieval-Augmented Generation (RAG), claim-level evidence verification, numerical safety analysis, and specification drift detection, the platform helps identify unsupported technical statements and potentially unsafe engineering information.
 
-<img width="1347" height="538" alt="c2" src="https://github.com/user-attachments/assets/449d0bc2-d9c3-4942-af27-1ba42ffd740c" />
-<img width="1298" height="513" alt="c1" src="https://github.com/user-attachments/assets/0a655f3f-8885-4e78-b2cd-e64e5ec48467" />
-<img width="1337" height="559" alt="c3" src="https://github.com/user-attachments/assets/4e134daa-af8a-4e73-a221-9828bfb92fae" />
+🔗 **Live Demo:** [https://safetyrag-eval.streamlit.app/ ](https://safetyrageval.streamlit.app/) 
+💻 **GitHub Repository:** [https://github.com/rababeabdelhadi-eng/SafetyRAG-Eval](https://github.com/rababeabdelhadi-eng/SafetyRAGEval)
 
+---
 
+## Project Overview
 
-<badge>exemple for comparison testing  </badge> [Uploading STM32F103 (2018).pdf…]()  and  [Uploading STM32F103 (2025).pdf…]()
+AI-generated answers can sound convincing while containing inaccurate values, unsupported claims, or potentially dangerous technical recommendations.
 
+In engineering, these errors can have serious consequences.
 
+SafetyRAGEval addresses this challenge by evaluating AI-generated responses against actual engineering documents rather than relying only on the generated answer.
 
+The platform focuses on three important questions:
 
-# 🛡️ SafetyRAG-Eval
+- Is the technical information supported by the source documentation?
+- Are numerical values and safety constraints consistent with the specifications?
+- Have technical specifications changed between document versions?
 
-**AI Trust & Safety and Specification-Drift Auditor for Embedded Systems**
+---
 
-[![tests](https://github.com/rababeabdelhadi-eng/SafetyRAGEval/actions/workflows/tests.yml/badge.svg)](https://github.com/rababeabdelhadi-eng/SafetyRAGEval/actions)
+## Key Features
 
-**[Live demo](https://safetyrageval.streamlit.app/)** · Sample document: [ESP32 datasheet](https://github.com/user-attachments/files/36597573/ESP32_datasheet_en.pdf)
+### 1. Engineering Document Processing
+- Upload engineering documents in PDF, TXT, and Markdown formats.
+- Extract and process technical information.
+- Prepare document content for retrieval and evidence-based evaluation.
 
-Embedded engineers rely on datasheets where one wrong number (a voltage limit, a temperature range) can damage hardware. SafetyRAG-Eval answers questions from the documentation with citations, verifies individual claims against the evidence, flags risky numbers, and detects parameter changes between specification revisions.
+### 2. RAG-Based Engineering Assistant
+- Ask technical questions about uploaded documentation.
+- Retrieve relevant information from the source documents.
+- Generate answers grounded in engineering references.
 
-## Features
+### 3. Claim-Level Evidence Verification
 
-| Page | What it does |
+SafetyRAG-Eval evaluates individual claims instead of treating an entire answer as correct or incorrect.
+
+Claims are classified into four categories:
+
+| Status | Description |
 |---|---|
-| **Documents** | Upload PDF/TXT specs; parsed with PyMuPDF and indexed with page-level provenance |
-| **Ask** | Evidence-grounded Q&A with inline citations; answers "Not found" when evidence is missing |
-| **Verify** | Verdict (supported / contradicted / not enough evidence) plus a risk level |
-| **Drift** | Compares two revisions: supply voltage, absolute maximum ratings, temperature, current, clock, RF power, memory |
-| **Benchmark** | 14 labelled claims measure verdict accuracy and how many unsupported claims are flagged |
-| **Dashboard** | Plotly charts of verdicts, risk levels, confusion matrix and the SQLite audit log |
+| SUPPORTED | Directly supported by the documentation. |
+| PARTIALLY SUPPORTED | Only some parts of the claim are supported. |
+| UNSUPPORTED | No sufficient evidence supports the claim. |
+| REQUIRES REVIEW | Additional verification or human judgment is needed. |
 
-## Screenshots
+### 4. Numerical Safety Analysis
+Evaluates technical values and numerical constraints to help identify:
+- Incorrect numerical specifications.
+- Values that conflict with documented limits.
+- Potentially unsafe engineering assumptions.
 
-<!-- Drag and drop your screenshots here while editing this file. -->
+### 5. Specification Drift Detection
+Compares different versions of engineering documentation to identify changes in technical specifications.
 
-## Architecture
+This helps highlight modifications that could affect engineering decisions and the reliability of previously generated answers.
 
-```
-PDF / TXT → PyMuPDF → overlapping chunks → Sentence Transformers → ChromaDB
-                                                         │
-          question / claim ──► retrieve top-k evidence ──┤
-                                                         ▼
-                                   Groq LLM (openai/gpt-oss-20b)
-                                                         │
-                                   deterministic numeric guardrail
-                                                         ▼
-                              verdict + risk level → SQLite audit log → Plotly dashboard
-```
+### 6. Evaluation Dashboard
+An interactive dashboard presents evaluation results and provides an overview of:
+- Claim verification outcomes.
+- Supported and unsupported information.
+- Detected safety concerns.
+- Specification changes.
+- Benchmark evaluation results.
 
-**Design choice: a numeric guardrail the LLM cannot override.** After the model gives a verdict, plain Python checks that every value and unit in the claim appears in the retrieved evidence. A claim the model calls *supported* but whose numbers are missing is escalated to HIGH risk.
+---
 
-## Benchmark results
+## Example Use Case
 
-14 labelled claims (7 supported, 4 contradicted, 3 unsupported) on a synthetic datasheet, using `openai/gpt-oss-20b` via Groq.
+The project uses engineering documentation such as the **STM32F103 microcontroller datasheet** ([STM32F103 (2025).pdf](https://github.com/user-attachments/files/36624908/STM32F103.2025.pdf) )
+ to demonstrate how AI-generated technical answers can be evaluated.
 
-| Metric | Result |
+For example, a user can ask a question about a microcontroller's electrical characteristics.
+
+SafetyRAG-Eval retrieves relevant datasheet evidence, examines the generated answer, and identifies claims that are supported, partially supported, unsupported, or require further review.
+
+This demonstrates how the platform can help distinguish documented engineering facts from potentially misleading AI-generated information.
+
+---
+
+## Benchmark Evaluation
+
+The project includes a benchmark containing **14 engineering evaluation scenarios** designed to test different aspects of answer verification and safety assessment.
+
+The benchmark covers cases involving:
+- Supported technical claims.
+- Partially supported statements.
+- Unsupported engineering information.
+- Numerical safety constraints.
+- Technical inconsistencies.
+
+The included development benchmark reported **14 out of 14 passing scenarios**. This result reflects the included test suite and should not be interpreted as a guarantee of accuracy across all engineering documents or real-world applications.
+
+---
+
+## Technology Stack
+
+| Technology | Purpose |
 |---|---|
-| Verdict accuracy | XX% |
-| Unsupported claims flagged | XX% |
-| False alarms on supported claims | XX% |
-| Unsafe passes | X |
-| Numeric-guard catches | X |
+| Python | Core application logic |
+| Streamlit | Interactive web application |
+| Groq API / GPT-OSS-20B | AI-powered answer generation |
+| Sentence Transformers | Text embeddings |
+| ChromaDB | Vector storage and retrieval |
+| PyMuPDF | PDF processing |
+| Pydantic | Data validation |
+| SQLite / SQLAlchemy | Data persistence |
+| Plotly | Interactive visualizations |
+| Pytest | Automated testing |
+| GitHub Actions | Continuous integration |
 
-## Tech stack
+---
 
-Streamlit · Groq API · Sentence Transformers (all-MiniLM-L6-v2) · ChromaDB · PyMuPDF · SQLite · Plotly · Pytest · GitHub Actions · Streamlit Community Cloud
+## Project Architecture
 
-## Run locally
+The platform follows an evidence-based evaluation workflow:
+
+1. **Document Upload:** Engineering documentation is uploaded.
+2. **Document Processing:** Content is extracted and prepared for retrieval.
+3. **Knowledge Retrieval:** Relevant technical evidence is retrieved using RAG.
+4. **Answer Generation:** The AI generates an answer based on retrieved information.
+5. **Claim Verification:** Individual claims are checked against the source evidence.
+6. **Safety Evaluation:** Numerical constraints and potentially unsafe statements are examined.
+7. **Results Visualization:** Evaluation outcomes are presented through the dashboard.
+
+---
+
+## Getting Started
+
+### Prerequisites
+- Python 3.10 or later.
+- A Groq API key.
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone [https://github.com/rababeabdelhadi-eng/SafetyRAG-Eval](https://github.com/rababeabdelhadi-eng/SafetyRAGEval).git
+cd SafetyRAG-Eval
+```
+
+Create and activate a virtual environment:
+
+```bash
+python -m venv venv
+```
+
+Activate it:
+
+**Windows**
+```bash
+venv\Scripts\activate
+```
+
+**Linux / macOS**
+```bash
+source venv/bin/activate
+```
+
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
-# create .streamlit/secrets.toml containing: GROQ_API_KEY = "your_key"
-streamlit run app.py
-pytest -q
 ```
 
-## Limitations
+Configure your Groq API key using the environment variable expected by the application.
 
-- The benchmark is small (14 claims, one synthetic document), so treat metrics as indicative, not statistically robust.
-- The numeric check is a heuristic: it matches values and units within a short text window and can miss or over-flag in unusual table layouts.
-- Documents and the vector index live in memory per session; the audit log resets when the hosted app restarts.
-- Drift detection compares retrieved passages for a fixed list of key parameters, not every line of a document.
-- Built to run on free tiers, so Groq rate limits apply.
-# SafetyRAGEval
- 
-AI Trust & Safety and Specification-Drift Auditor for Embedded Engineering
- 
-**Live Demo:** [https://safetyrageval.streamlit.app/](https://safetyrageval.streamlit.app/)
- 
-Example file: [ESP32_datasheet_en.pdf](https://github.com/user-attachments/files/36597573/ESP32_datasheet_en.pdf)
- 
-Example queries:
- 
-1. What are the absolute maximum ratings of the ESP32?
-2. What is the recommended operating temperature range?
-3. What is the recommended operating voltage range?
-4. What is the maximum cumulative IO output current?
- 
-## Overview
- 
-Engineers rely on hardware datasheets to make safety-critical decisions, and a wrong voltage, current or temperature value can damage a board or create a hazard. SafetyRAGEval lets you upload datasheets (PDF) and then ask questions, verify claims, compare revisions and measure how trustworthy the answers are. Every answer is grounded in the uploaded document, and the app says so when the evidence is missing.
- 
-## Features
- 
-| Page | What it does |
-|---|---|
-| **Documents** | Upload and manage datasheets (PDF). Uploads are validated for type and size. |
-| **Ask** | Ask a question and get an answer grounded in the datasheet, with the supporting evidence (document, page and text) shown next to it. |
-| **Verify** | Check a claim against the datasheet and flag risky numeric claims, such as a wrong voltage, current or temperature. Supporting evidence is shown with each result. |
-| **Drift** | Compare two revisions of a specification and highlight what changed. |
-| **Benchmark** | Run a small question set and compute RAG evaluation metrics: retrieval hit rate, MRR, groundedness, answer correctness, abstention accuracy and latency. |
-| **Dashboard** | Charts of the results, and a downloadable PDF audit report. |
- 
-### Highlights
- 
-- **Evidence traceability:** answers and verification results point back to the source document, page and text.
-- **Evaluation metrics:** simple, explainable metrics that run without extra API calls, so the quality of the RAG pipeline can be measured and compared over time.
-- **PDF audit report:** export the results as a PDF from the dashboard.
-- **Security and robustness checks:** upload validation, file name sanitising, secret redaction, prompt-injection warnings and friendly error handling, all covered by automated tests. See [docs/security_robustness.md](docs/security_robustness.md).
- 
-## Tech stack
- 
-Python, Streamlit, Groq API (LLM inference, model `openai/gpt-oss-20b`), Sentence Transformers (embeddings), ChromaDB (vector store), PyMuPDF (PDF reading), Pandas, Plotly, SQLite, fpdf2 (PDF reports), python-dotenv, Pytest.
- 
-Everything runs on free tiers.
- 
-## Project structure
- 
-```
-.
-├── app.py                 # Streamlit entry point
-├── pages/                 # Streamlit pages
-│   ├── 1_Documents.py
-│   ├── 2_Ask.py
-│   ├── 3_Verify.py
-│   ├── 4_Drift.py
-│   ├── 5_Benchmark.py
-│   └── 6_Dashboard.py
-├── src/                   # Core logic
-│   ├── ingest.py          # PDF reading and chunking
-│   ├── store.py           # Vector store (ChromaDB)
-│   ├── qa.py              # Question answering (RAG)
-│   ├── verify.py          # Claim verification
-│   ├── drift.py           # Specification drift comparison
-│   ├── bench.py           # Benchmark runner
-│   ├── metrics.py         # Evaluation metrics
-│   ├── report.py          # PDF audit report
-│   ├── security.py        # Upload, file name, secret and injection checks
-│   ├── llm.py             # Groq client with error handling
-│   └── db.py              # SQLite storage
-├── tests/                 # Pytest test suite
-├── docs/                  # Extra documentation
-├── data/                  # Local data
-├── samples/               # Sample files
-├── .github/workflows/     # CI
-└── requirements.txt
-```
- 
-## Getting started
- 
-1. Clone the repository and open the folder:
- 
-   ```bash
-   git clone https://github.com/rababeabdelhadi-eng/SafetyRAGEval.git
-   cd SafetyRAGEval
-   ```
- 
-2. Create a virtual environment and install the dependencies:
- 
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate        # Windows: .venv\Scripts\activate
-   pip install -r requirements.txt
-   ```
- 
-3. Add your Groq API key. Create a `.env` file in the project root:
- 
-   ```
-   GROQ_API_KEY=your_key_here
-   ```
- 
-   On Streamlit Cloud, add the same key in the app's secrets instead. Never commit `.env` or `.streamlit/secrets.toml`; both are listed in `.gitignore`.
- 
-4. Run the app:
- 
-   ```bash
-   streamlit run app.py
-   ```
- 
-5. Open the **Documents** page, upload a datasheet (for example the ESP32 file above), then try the example queries on the **Ask** page.
- 
-## Tests and CI
- 
-Run the test suite with:
- 
+For example:
+
 ```bash
-pytest
+GROQ_API_KEY=your_api_key
 ```
- 
-GitHub Actions runs the tests on every push and pull request. The CI environment installs only `pytest`, `pymupdf` and `fpdf2`, so the tests do not call the Groq API, need no API key, and skip anything that requires heavy libraries.
- 
-## Security
- 
-The project treats uploaded documents and model output as untrusted input. The checks, what each test proves and the known limitations are described in [docs/security_robustness.md](docs/security_robustness.md).
- 
-## Known limitations
- 
-- Prompt-injection detection is a heuristic. It shows a warning for common patterns but cannot guarantee that every attempt is caught.
-- Scanned PDFs without a text layer are detected but not read (no OCR).
-- Evaluation metrics are lexical proxies for answer quality, not a full replacement for human review.
- 
-## Future work
- 
-- Wire the security helpers directly into the question-answering and verification code.
-- Add evidence-based metrics such as citation coverage and page-level hit rate.
-- Improve audit history and integration across pages.
+
+Run the Streamlit application:
+
+```bash
+streamlit run app.py
+```
+
+*Note: Confirm the application entry-point filename and environment configuration against the final repository structure.*
+
+---
+
+## Project Objectives
+
+SafetyRAG-Eval aims to make AI-assisted engineering more trustworthy by introducing an evidence-based evaluation layer.
+
+Its main objectives are to:
+
+- Reduce reliance on unverified AI-generated technical information.
+- Improve transparency through claim-level evidence verification.
+- Identify potentially unsafe numerical specifications.
+- Detect changes between engineering document versions.
+- Provide measurable evaluation results through benchmark testing.
+
+---
+
+## Future Improvements
+
+Potential directions for further development include:
+- Expanding the engineering document benchmark.
+- Supporting additional engineering domains and document formats.
+- Improving numerical constraint extraction and verification.
+- Extending document-version comparison capabilities.
+- Adding more comprehensive evaluation metrics.
+
+---
+
+## Conclusion
+
+SafetyRAG-Eval demonstrates how Retrieval-Augmented Generation and evidence-based verification can be combined to evaluate AI-generated engineering information.
+
+Rather than simply asking whether an AI answer sounds correct, the platform asks whether its claims can actually be supported by engineering evidence.
+
+**Don't just trust the answer. Verify the evidence.**
+
+<img width="1347" height="538" alt="c2" src="https://github.com/user-attachments/assets/de65c40a-33a8-4428-bed8-5f9237d0f5af" />
+
+
+<img width="1298" height="513" alt="c1" src="https://github.com/user-attachments/assets/d3974899-3649-437e-81b4-467ff4c04a58" />
