@@ -23,10 +23,35 @@ if not store or not st.session_state.get("docs"):
     st.warning("Upload a document on the **Documents** page first.")
     st.stop()
 
+st.subheader("Submit an engineering claim")
+
+st.markdown(
+    """
+    <div style="
+        background: #FFFFFF;
+        border: 1px solid #DCE5EC;
+        border-left: 5px solid #087F8C;
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+    ">
+        <div style="font-size: 14px; font-weight: 700; color: #172B3A;">
+            Specification compliance check
+        </div>
+        <div style="font-size: 13px; color: #526575; margin-top: 5px;">
+            Enter a technical statement to evaluate its evidence support,
+            consistency and numeric safety constraints.
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
 claim = st.text_area(
-    "Claim to verify",
-    placeholder="e.g. The maximum allowed input voltage on VDD3P3 is 3.6 V.",
-    height=100,
+    "Engineering claim",
+    placeholder="Example: The maximum allowed input voltage on VDD3P3 is 3.6 V.",
+    height=120,
+    help="Use a precise statement containing the relevant parameter and value."
 )
 
 if st.button("Verify claim", type="primary") and claim.strip():
