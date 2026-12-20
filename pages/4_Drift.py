@@ -26,6 +26,30 @@ if "store" not in st.session_state:
     st.session_state["store"] = VectorStore()
 docs, store = st.session_state["docs"], st.session_state["store"]
 
+st.subheader("1. Upload specification revisions")
+
+st.markdown(
+    """
+    <div style="
+        background: #FFFFFF;
+        border: 1px solid #DCE5EC;
+        border-left: 5px solid #087F8C;
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 16px;
+    ">
+        <div style="font-size: 14px; font-weight: 700; color: #172B3A;">
+            Revision comparison workspace
+        </div>
+        <div style="font-size: 13px; color: #526575; margin-top: 5px;">
+            Upload an older and newer specification to detect parameter
+            changes, missing values and potential engineering risks.
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
 old_file = st.file_uploader(
     "Upload old specification (Revision A)",
     type=["pdf", "txt"],
