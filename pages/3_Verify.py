@@ -110,8 +110,26 @@ if st.button("Verify claim", type="primary") and claim.strip():
             st.warning(reason)
 
     if r["sources"]:
-        st.subheader("Evidence")
+        st.subheader("📚 Supporting evidence")
+        st.caption(
+            "Retrieved source passages used during verification. "
+            "The cited passage is explicitly identified."
+        )
+    
         for i, h in enumerate(r["sources"], 1):
-            star = " ⭐ cited by verifier" if r["evidence_index"] == i else ""
-            with st.expander(f"[{i}] {h['doc_id']} · page {h['page']} · similarity {h['score']}{star}"):
-                st.text(h["text"])
+            cited = r["evidence_index"] == i
+            citation_label = " ⭐ Cited by verifier" if cited else ""
+    
+            with st.expander(
+                f"Evidence [{i}] · {h['doc_id']} · "
+                f"Page {h['page']} · Similarity {h['score']:.3f}"
+                f"{citation_label}"
+            ):
+                if cited:
+                    st.success("This passage was selected as the verifier's citation.")
+    
+                st.markdown("**Source document:**")
+                st.code(h["doc_id"])
+    
+                st.markdown("**Extracted evidence:**")
+                st.write(h["text"])
