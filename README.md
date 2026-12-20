@@ -1,4 +1,4 @@
-<img width="1298" height="513" alt="c1" src="https://github.com/user-attachments/assets/ecfa55ec-c171-4fea-b90d-cd5aaac5f5f2" />
+
 # SafetyRAG-Eval
 ### Evidence-Based Evaluation of AI-Generated Engineering Answers
 
@@ -7,7 +7,7 @@
 By combining Retrieval-Augmented Generation (RAG), claim-level evidence verification, numerical safety analysis, and specification drift detection, the platform helps identify unsupported technical statements and potentially unsafe engineering information.
 
 🔗 **Live Demo:** [https://safetyrag-eval.streamlit.app/ ](https://safetyrageval.streamlit.app/) 
-
+<img width="1298" height="513" alt="c1" src="https://github.com/user-attachments/assets/ecfa55ec-c171-4fea-b90d-cd5aaac5f5f2" />
 
 💻 **GitHub Repository:** [https://github.com/rababeabdelhadi-eng/SafetyRAG-Eval](https://github.com/rababeabdelhadi-eng/SafetyRAGEval)
 
