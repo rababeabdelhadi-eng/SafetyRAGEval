@@ -114,8 +114,15 @@ if st.button("Compare revisions", type="primary"):
         st.warning("Choose two different documents.")
         st.stop()
 
-    rows = detect_drift(store, docs[old_name][0].doc_id, docs[new_name][0].doc_id, selected)
+    st.divider()
+    st.subheader("3. Drift analysis results")
 
+    rows = detect_drift(
+        store,
+        docs[old_name][0].doc_id,
+        docs[new_name][0].doc_id,
+        selected
+    )
     changed = [r for r in rows if r["status"] in ("CHANGED", "ONLY IN ONE REVISION")]
     m1, m2, m3 = st.columns(3)
     m1.metric("Parameters compared", len(rows))
