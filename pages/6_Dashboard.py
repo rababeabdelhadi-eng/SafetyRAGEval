@@ -21,10 +21,20 @@ LABELS = ["SUPPORTED", "CONTRADICTED", "NOT_ENOUGH_EVIDENCE"]
 
 # ---- KPIs
 k1, k2, k3, k4 = st.columns(4)
+high_risk_count = int((verifs["risk"] == "HIGH").sum())
+
 k1.metric("Audit events", len(events))
 k2.metric("Claims verified", len(verifs))
-k3.metric("High-risk claims", int((verifs["risk"] == "HIGH").sum()))
+k3.metric("High-risk claims", high_risk_count)
 k4.metric("Latest benchmark accuracy", f"{runs[0]['accuracy']:.0%}" if runs else "n/a")
+
+if high_risk_count:
+    st.error(
+        f"🚨 Audit alert: {high_risk_count} high-risk claim(s) "
+        "recorded. Manual engineering review is recommended."
+    )
+else:
+    st.success("No high-risk claims recorded in the current audit log.")
 
 if events.empty and not runs:
     st.info("No data yet. Verify a few claims on the **Verify** page and run the **Benchmark**.")
