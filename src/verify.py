@@ -62,22 +62,30 @@ def find_missing(claim: str, evidence: str) -> list[str]:
     return missing
 
 
+
 def parse_verdict(raw: str) -> dict:
     m = re.search(r"\{.*\}", raw, re.S)
     try:
         data = json.loads(m.group(0)) if m else {}
     except json.JSONDecodeError:
         data = {}
+
     verdict = str(data.get("verdict", "")).upper()
     if verdict not in VERDICTS:
         verdict = "NOT_ENOUGH_EVIDENCE"
         data.setdefault("reason", "Model reply could not be parsed.")
+
     idx = data.get("evidence_index")
+
     return {
         "verdict": verdict,
-        "evidence_index": idx if isinstance(idx, int) else None,
+        "evidence_index": (
+            idx if isinstance(idx, int) and not isinstance(idx, bool)
+            else None
+        ),
         "reason": str(data.get("reason", "")),
     }
+
 
 
 def assess_risk(verdict: str, claim: str, evidence_text: str) -> dict:
@@ -107,19 +115,53 @@ def assess_risk(verdict: str, claim: str, evidence_text: str) -> dict:
     return {"risk": level, "missing_numbers": missing, "risky_words": risky, "risk_reasons": reasons}
 
 
-def verify_claim(store, claim: str, k: int = 5) -> dict:
-    from src.llm import chat  # imported lazily so the pure functions above stay testable in CI
 
-    hits = [h for h in store.query(claim, k=k) if h["score"] >= MIN_SCORE]
+def verify_claim(store, claim: str, k: int = 5) -> dict:
+    """Verify a claim against retrieved document evidence."""
+
+    if not isinstance(claim, str) or not claim.strip():
+        raise ValueError("Claim must not be empty.")
+
+    if k <= 0:
+        raise ValueError("k must be positive.")
+
+    hits = [
+        h for h in store.query(claim, k=k)
+        if h["score"] >= MIN_SCORE
+    ]
 
     if hits:
+        from src.llm import chat
+
         context = "\n\n".join(
-            f"[{i}] ({h['doc_id']}, page {h['page']})\n{h['text']}" for i, h in enumerate(hits, 1)
+            f"[{i}] ({h['doc_id']}, page {h['page']})\n{h['text']}"
+            for i, h in enumerate(hits, 1)
         )
-        parsed = parse_verdict(chat(SYSTEM, f"CLAIM: {claim}\n\nSOURCES:\n{context}"))
+
+        parsed = parse_verdict(
+            chat(SYSTEM, f"CLAIM: {claim}\n\nSOURCES:\n{context}")
+        )
+
+        idx = parsed["evidence_index"]
+
+        if idx is not None and not 1 <= idx <= len(hits):
+            parsed["verdict"] = "NOT_ENOUGH_EVIDENCE"
+            parsed["evidence_index"] = None
+            parsed["reason"] = "The model returned an invalid evidence reference."
+
     else:
-        parsed = {"verdict": "NOT_ENOUGH_EVIDENCE", "evidence_index": None,
-                  "reason": "No relevant passages were retrieved."}
+        parsed = {
+            "verdict": "NOT_ENOUGH_EVIDENCE",
+            "evidence_index": None,
+            "reason": "No relevant passages were retrieved.",
+        }
 
     evidence_text = "\n".join(h["text"] for h in hits)
-    return {"claim": claim, "sources": hits, **parsed, **assess_risk(parsed["verdict"], claim, evidence_text)}
+
+    return {
+        "claim": claim,
+        "sources": hits,
+        **parsed,
+        **assess_risk(parsed["verdict"], claim, evidence_text),
+    }
+
