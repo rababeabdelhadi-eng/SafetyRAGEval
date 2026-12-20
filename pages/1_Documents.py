@@ -176,7 +176,29 @@ else:
     st.dataframe(
         df,
         use_container_width=True,
-        hide_index=True
+        hide_index=True,
+        column_config={
+            "Filename": st.column_config.TextColumn(
+                "Document name",
+                width="large"
+            ),
+            "Document ID": st.column_config.TextColumn(
+                "Document identifier",
+                width="medium"
+            ),
+            "Pages": st.column_config.NumberColumn(
+                "Pages",
+                format="%d"
+            ),
+            "Chunks": st.column_config.NumberColumn(
+                "Evidence chunks",
+                format="%d"
+            ),
+            "Characters": st.column_config.NumberColumn(
+                "Characters",
+                format="%d"
+            ),
+        },
     )
 
     # --------------------------------------------------
