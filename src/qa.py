@@ -7,8 +7,18 @@ Quote numeric values, units and conditions exactly as written (min/typ/max, temp
 If the sources do not contain the answer, reply exactly: "Not found in the provided documents."
 Do not use outside knowledge. Be concise."""
 
-MIN_SCORE = 0.3  # ignore weak matches
+def validate_citations(answer: str, source_count: int) -> str:
+    """Reject citations that refer to sources that do not exist."""
 
+    citations = re.findall(r"\[(\d+)\]", answer)
+
+    for citation in citations:
+        number = int(citation)
+
+        if number < 1 or number > source_count:
+            return "Not found in the provided documents."
+
+    return answer
 
 def clean_answer(text: str) -> str:
     """Normalize model output: plain [n] citations, ASCII hyphens, normal spaces."""
@@ -39,7 +49,8 @@ def answer_question(store, question: str, k: int = 5) -> dict:
     )
 
     answer = clean_answer(
-        chat(SYSTEM, f"Sources:\n{context}\n\nQuestion: {question}")
+    chat(SYSTEM, f"Sources:\n{context}\n\nQuestion: {question}")
     )
-
+    
+    answer = validate_citations(answer, len(hits))
     return {"answer": answer, "sources": hits}
