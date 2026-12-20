@@ -101,9 +101,13 @@ if st.button("Verify claim", type="primary") and claim.strip():
     box(r["reason"] or "No explanation returned.")
 
     if r["risk_reasons"]:
-        st.subheader("Risk flags")
+        st.subheader("⚠️ Detected risk factors")
+        st.caption(
+            "The following conditions contributed to the assigned risk level."
+        )
+    
         for reason in r["risk_reasons"]:
-            st.markdown(f"- {reason}")
+            st.warning(reason)
 
     if r["sources"]:
         st.subheader("Evidence")
