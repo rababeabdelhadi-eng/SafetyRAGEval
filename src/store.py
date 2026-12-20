@@ -95,12 +95,8 @@ class VectorStore:
 
         where = {"doc_id": doc_id} if doc_id else None
 
-        # Count only matching documents when filtering.
-        count = (
-            self.col.count(where=where)
-            if where else self.col.count()
-        )
-
+        # Count all stored chunks; apply document filtering in query().
+        count = self.col.count()
         if count == 0:
             return []
 
