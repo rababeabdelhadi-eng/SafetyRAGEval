@@ -7,8 +7,12 @@ import streamlit as st
 from src.db import fetch_benchmarks, fetch_events
 
 st.set_page_config(page_title="Dashboard | SafetyRAG-Eval", page_icon="📈", layout="wide")
-st.title("📈 Audit Dashboard")
-st.caption("Verification activity and benchmark quality, stored in the SQLite audit log.")
+st.title("🛡️ Engineering Trust Dashboard")
+st.caption(
+    "Monitor verification activity, engineering risk, benchmark quality, "
+    "and audit history across your AI safety evaluation workflow."
+)
+st.divider()
 
 COLS = ["id", "ts", "kind", "subject", "verdict", "risk"]
 events = pd.DataFrame(fetch_events(1000), columns=COLS)
