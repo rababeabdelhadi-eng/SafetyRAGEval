@@ -1,11 +1,13 @@
 # SafetyRAG-Eval
 ### Evidence-Based Evaluation of AI-Generated Engineering Answers
 
-**SafetyRAG-Eval** is an engineering-focused evaluation platform designed to assess the reliability, accuracy, and safety of AI-generated answers using real engineering documentation.
+**SafetyRAGEval** is an engineering-focused evaluation platform designed to assess the reliability, accuracy, and safety of AI-generated answers using real engineering documentation.
 
 By combining Retrieval-Augmented Generation (RAG), claim-level evidence verification, numerical safety analysis, and specification drift detection, the platform helps identify unsupported technical statements and potentially unsafe engineering information.
 
 🔗 **Live Demo:** [https://safetyrag-eval.streamlit.app/ ](https://safetyrageval.streamlit.app/) 
+<img width="1347" height="538" alt="c2" src="https://github.com/user-attachments/assets/f042426c-0abb-4bd8-8a98-28e892d9b43c" />
+
 💻 **GitHub Repository:** [https://github.com/rababeabdelhadi-eng/SafetyRAG-Eval](https://github.com/rababeabdelhadi-eng/SafetyRAGEval)
 
 ---
