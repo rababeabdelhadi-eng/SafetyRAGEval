@@ -44,9 +44,27 @@ store = st.session_state["store"]
 
 st.subheader("1. Upload technical documents")
 
-st.info(
-    "Supported formats: PDF, TXT and Markdown. "
-    "PDF text extraction is performed using PyMuPDF."
+st.markdown(
+    """
+    <div style="
+        background: #FFFFFF;
+        border: 1px solid #DCE5EC;
+        border-left: 5px solid #087F8C;
+        border-radius: 10px;
+        padding: 16px 20px;
+        margin-bottom: 16px;
+    ">
+        <div style="font-size: 16px; font-weight: 700; color: #172B3A;">
+            Document ingestion
+        </div>
+        <div style="font-size: 13px; color: #526575; margin-top: 6px;">
+            Upload PDF, TXT or Markdown specifications.
+            Documents are extracted, split into evidence chunks,
+            embedded and indexed for retrieval.
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
 uploaded_files = st.file_uploader(
