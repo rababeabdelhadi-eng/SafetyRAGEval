@@ -125,4 +125,36 @@ if history:
         "unsafe_passes": "Unsafe passes",
         "guard_catches": "Numeric-guard catches",
     })
-    st.dataframe(hist, use_container_width=True, hide_index=True)
+    st.dataframe(
+        hist,
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "Run time": st.column_config.TextColumn("Run time"),
+            "Model": st.column_config.TextColumn("AI model"),
+            "Claims tested": st.column_config.NumberColumn(
+                "Claims tested",
+                format="%d"
+            ),
+            "Accuracy": st.column_config.NumberColumn(
+                "Accuracy",
+                format="percent"
+            ),
+            "Unsupported claims flagged": st.column_config.NumberColumn(
+                "Unsupported claims flagged",
+                format="percent"
+            ),
+            "False alarms": st.column_config.NumberColumn(
+                "False alarms",
+                format="percent"
+            ),
+            "Unsafe passes": st.column_config.NumberColumn(
+                "Unsafe passes",
+                format="%d"
+            ),
+            "Numeric-guard catches": st.column_config.NumberColumn(
+                "Numeric-guard catches",
+                format="%d"
+            ),
+        },
+    )
