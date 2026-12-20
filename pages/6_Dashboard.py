@@ -114,5 +114,26 @@ else:
 
 # ---- Audit log
 st.subheader("Recent audit log")
-st.dataframe(events[["ts", "kind", "subject", "verdict", "risk"]].head(50),
-             use_container_width=True, hide_index=True)
+st.caption("Latest 50 verification and audit events.")
+
+if events.empty:
+    st.info("No audit events available yet.")
+else:
+    audit_view = events[["ts", "kind", "subject", "verdict", "risk"]].head(50).copy()
+
+    audit_view["kind"] = audit_view["kind"].str.title()
+    audit_view["verdict"] = audit_view["verdict"].fillna("—")
+    audit_view["risk"] = audit_view["risk"].fillna("—")
+
+    st.dataframe(
+        audit_view,
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "ts": st.column_config.TextColumn("Timestamp (UTC)"),
+            "kind": st.column_config.TextColumn("Event Type"),
+            "subject": st.column_config.TextColumn("Claim / Subject", width="large"),
+            "verdict": st.column_config.TextColumn("Verdict"),
+            "risk": st.column_config.TextColumn("Risk Level"),
+        },
+    )
