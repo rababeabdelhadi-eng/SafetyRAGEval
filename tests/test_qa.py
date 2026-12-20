@@ -1,6 +1,21 @@
 
 from src.qa import clean_answer, answer_question
+from src.qa import validate_citations
 
+
+def test_valid_citations_are_accepted():
+    answer = "Maximum voltage is 3.3 V [1]."
+    assert validate_citations(answer, 2) == answer
+
+
+def test_invalid_citation_is_rejected():
+    answer = "Maximum voltage is 3.3 V [3]."
+    assert validate_citations(answer, 2) == "Not found in the provided documents."
+
+
+def test_multiple_valid_citations_are_accepted():
+    answer = "Voltage is 3.3 V [1] and current is 2 A [2]."
+    assert validate_citations(answer, 2) == answer
 
 def test_fullwidth_citations_are_normalized():
     assert clean_answer("The value is 45 kΩ【1】.") == "The value is 45 kΩ[1]."
