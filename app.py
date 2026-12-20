@@ -18,7 +18,7 @@ with st.sidebar:
             padding: 22px 14px 24px 14px;
             margin-bottom: 10px;
             border-radius: 12px;
-            background: linear-gradient(135deg, #123047, #087F8C);
+            background: linear-gradient(145deg, #102A43 0%, #087F8C 65%, #12A6A0 100%);
         ">
             <div style="
                 font-size: 24px;
