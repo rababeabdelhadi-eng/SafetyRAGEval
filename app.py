@@ -64,6 +64,32 @@ pages = [
 navigation = st.navigation(pages, position="hidden")
 
 # ---- Sidebar links
+st.markdown(
+    """
+    <style>
+    [data-testid="stSidebar"] [data-testid="stPageLink"] a {
+        border-radius: 9px;
+        padding: 10px 12px;
+        margin: 3px 0;
+        transition: background 0.2s ease;
+    }
+
+    [data-testid="stSidebar"] [data-testid="stPageLink"] a:hover {
+        background-color: #E3F3F2;
+        color: #087F8C;
+    }
+
+    [data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"] {
+        background-color: #E3F3F2;
+        color: #087F8C;
+        font-weight: 700;
+        border-left: 3px solid #087F8C;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 with st.sidebar:
     st.markdown(
         """
