@@ -34,7 +34,7 @@ with st.sidebar:
                 letter-spacing: 1.5px;
                 margin-top: 7px;
             ">
-                ENGINEERING TRUST PLATFORM
+                ENGINEERING AI TRUST PLATFORM
             </div>
             <div style="
                 font-size: 11px;
