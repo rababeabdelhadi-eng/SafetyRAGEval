@@ -159,7 +159,29 @@ if st.button("Compare revisions", type="primary"):
         "Old pages": r["old_pages"],
         "New pages": r["new_pages"],
     } for r in rows])
-    st.dataframe(df, use_container_width=True, hide_index=True)
+    st.dataframe(
+        df,
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "Parameter": st.column_config.TextColumn(
+                "Engineering parameter",
+                width="medium"
+            ),
+            "Status": st.column_config.TextColumn("Change status"),
+            "Severity": st.column_config.TextColumn("Risk severity"),
+            "Removed / old": st.column_config.TextColumn(
+                "Previous value",
+                width="large"
+            ),
+            "Added / new": st.column_config.TextColumn(
+                "Updated value",
+                width="large"
+            ),
+            "Old pages": st.column_config.TextColumn("Revision A pages"),
+            "New pages": st.column_config.TextColumn("Revision B pages"),
+        },
+    )
 
     if not changed:
         st.success("No specification changes detected in the selected parameters.")
