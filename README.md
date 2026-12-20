@@ -146,7 +146,7 @@ The platform follows an evidence-based evaluation workflow:
 Clone the repository:
 
 ```bash
-git clone [https://github.com/rababeabdelhadi-eng/SafetyRAG-Eval](https://github.com/rababeabdelhadi-eng/SafetyRAGEval).git
+git clone https://github.com/rababeabdelhadi-eng/SafetyRAGEval.git
 cd SafetyRAG-Eval
 ```
 
