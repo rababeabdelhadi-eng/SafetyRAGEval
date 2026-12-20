@@ -187,7 +187,12 @@ if st.button("Compare revisions", type="primary"):
         st.success("No specification changes detected in the selected parameters.")
 
     if changed:
-        st.subheader("Evidence for changed parameters")
+        st.divider()
+        st.subheader("4. Supporting evidence")
+        st.caption(
+            "Review the extracted source passages from both revisions "
+            "to understand exactly what changed."
+        )
         for r in changed:
             with st.expander(f"{r['parameter']}: {r['status']}"):
                 left, right = st.columns(2)
