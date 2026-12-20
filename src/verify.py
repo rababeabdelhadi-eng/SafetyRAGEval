@@ -120,7 +120,7 @@ def verify_claim(store, claim: str, k: int = 5) -> dict:
     """Verify a claim against retrieved document evidence."""
 
     if not isinstance(claim, str) or not claim.strip():
-        raise ValueError("Claim must not be empty.")
+        raise ValueError("claim must not be empty.")
 
     if k <= 0:
         raise ValueError("k must be positive.")
