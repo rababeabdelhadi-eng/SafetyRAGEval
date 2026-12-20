@@ -87,6 +87,7 @@ with st.sidebar:
             icon=page.icon,
             use_container_width=True,
         )
+        st.write("")
 
     st.divider()
     st.caption("SYSTEM STATUS")
