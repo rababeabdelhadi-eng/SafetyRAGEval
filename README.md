@@ -215,7 +215,7 @@ Potential directions for further development include:
 - Supporting additional engineering domains and document formats.
 - Improving numerical constraint extraction and verification.
 - Extending document-version comparison capabilities.
-- Adding more comprehensive evaluation metrics.
+
 
 ---
 
