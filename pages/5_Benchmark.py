@@ -5,9 +5,21 @@ from src.bench import compute_metrics, load_benchmark, run_benchmark
 from src.db import fetch_benchmarks, save_benchmark
 from src.llm import DEFAULT_MODEL, _secret
 
-st.set_page_config(page_title="Benchmark | SafetyRAG-Eval", page_icon="📊", layout="wide")
-st.title("📊 Benchmark")
-st.caption("Runs labelled claims through the full verifier and measures how well it catches unsupported claims.")
+st.set_page_config(
+    page_title="Benchmark & Evaluation | SafetyRAG-Eval",
+    page_icon="📈",
+    layout="wide"
+)
+
+st.title("📊 AI Safety Benchmark & Evaluation")
+
+st.caption(
+    "Evaluate retrieval and verification performance against a "
+    "curated engineering benchmark, track unsafe passes and inspect "
+    "historical evaluation results."
+)
+
+st.divider()
 
 spec = load_benchmark()
 model = _secret("GROQ_MODEL") or DEFAULT_MODEL
