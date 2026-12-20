@@ -15,7 +15,7 @@ with st.sidebar:
     st.markdown(
         """
         <div style="
-            padding: 18px 12px 22px 12px;
+            padding: 22px 14px 24px 14px;
             margin-bottom: 10px;
             border-radius: 12px;
             background: linear-gradient(135deg, #123047, #087F8C);
