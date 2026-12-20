@@ -20,13 +20,14 @@ RISK_COLORS = {"LOW": "#00C2A8", "MEDIUM": "#FFA62B", "HIGH": "#FF4B4B"}
 LABELS = ["SUPPORTED", "CONTRADICTED", "NOT_ENOUGH_EVIDENCE"]
 
 # ---- KPIs
-k1, k2, k3, k4 = st.columns(4)
+k1, k2, k3, k4, k5 = st.columns(5)
 high_risk_count = int((verifs["risk"] == "HIGH").sum())
 
 k1.metric("Audit events", len(events))
 k2.metric("Claims verified", len(verifs))
 k3.metric("High-risk claims", high_risk_count)
 k4.metric("Latest benchmark accuracy", f"{runs[0]['accuracy']:.0%}" if runs else "n/a")
+k5.metric("Unsafe benchmark passes", runs[0]["unsafe_passes"] if runs else "n/a")
 
 if high_risk_count:
     st.error(
