@@ -11,7 +11,6 @@ st.set_page_config(
 )
 
 # ---- Custom sidebar branding
-# ---- Custom sidebar branding
 with st.sidebar:
     st.markdown(
         """
