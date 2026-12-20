@@ -82,7 +82,27 @@ if bench:
     df["missing_numbers"] = df["missing_numbers"].apply(lambda x: ", ".join(x))
     st.dataframe(
         df[["id", "claim", "expected", "verdict", "risk", "correct", "missing_numbers", "reason"]],
-        use_container_width=True, hide_index=True,
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "id": st.column_config.TextColumn("Test ID"),
+            "claim": st.column_config.TextColumn(
+                "Engineering claim",
+                width="large"
+            ),
+            "expected": st.column_config.TextColumn("Expected verdict"),
+            "verdict": st.column_config.TextColumn("Actual verdict"),
+            "risk": st.column_config.TextColumn("Risk level"),
+            "correct": st.column_config.CheckboxColumn("Correct result"),
+            "missing_numbers": st.column_config.TextColumn(
+                "Missing numeric values",
+                width="medium"
+            ),
+            "reason": st.column_config.TextColumn(
+                "Verification explanation",
+                width="large"
+            ),
+        },
     )
 
 history = fetch_benchmarks()
