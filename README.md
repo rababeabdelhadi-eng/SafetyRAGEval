@@ -227,4 +227,5 @@ Rather than simply asking whether an AI answer sounds correct, the platform asks
 <img width="1347" height="538" alt="c2" src="https://github.com/user-attachments/assets/de65c40a-33a8-4428-bed8-5f9237d0f5af" />
 
 
-<img width="1298" height="513" alt="c1" src="https://github.com/user-attachments/assets/d3974899-3649-437e-81b4-467ff4c04a58" />
+<img width="1298" height="513" alt="c1" src="https://github.com/user-attachments/assets/ab122003-82d6-4555-9a5b-68fdbfae296b" />
+
