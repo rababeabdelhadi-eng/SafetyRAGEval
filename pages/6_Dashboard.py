@@ -51,7 +51,7 @@ else:
     vc = verifs["verdict"].value_counts().reset_index()
     vc.columns = ["verdict", "count"]
     fig = px.pie(vc, names="verdict", values="count", hole=0.55, title="Verdicts",
-                 color="verdict", color_discrete_map=VERDICT_COLORS, template="plotly_dark")
+                 color="verdict", color_discrete_map=VERDICT_COLORS, template="plotly_white")
     left.plotly_chart(fig, use_container_width=True)
 
     rc = verifs["risk"].value_counts().reindex(["LOW", "MEDIUM", "HIGH"], fill_value=0).reset_index()
