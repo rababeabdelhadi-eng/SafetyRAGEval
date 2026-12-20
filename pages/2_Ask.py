@@ -24,6 +24,12 @@ if st.button("Ask", type="primary") and question:
             st.stop()
 
     st.subheader("Answer")
+
+    if result["sources"]:
+        st.success("Evidence retrieved from your documents.")
+    else:
+        st.warning("No sufficiently relevant evidence was found.")
+    
     st.markdown(result["answer"])
 
     if result["sources"]:
