@@ -3,9 +3,20 @@ import streamlit as st
 from src.db import log_event
 from src.verify import verify_claim
 
-st.set_page_config(page_title="Verify | SafetyRAG-Eval", page_icon="✅", layout="wide")
-st.title("✅ Claim Verification")
-st.caption("Checks a claim against retrieved evidence, then audits every number independently.")
+st.set_page_config(
+    page_title="Claim Verification | SafetyRAG-Eval",
+    page_icon="✅",
+    layout="wide"
+)
+
+st.title("🛡️ Engineering Claim Verification")
+
+st.caption(
+    "Validate engineering statements against retrieved specifications. "
+    "Independent numeric guardrails check values and units for potential safety risks."
+)
+
+st.divider()
 
 store = st.session_state.get("store")
 if not store or not st.session_state.get("docs"):
