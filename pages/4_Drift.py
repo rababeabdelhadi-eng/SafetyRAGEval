@@ -49,6 +49,19 @@ if st.button("Compare revisions", type="primary"):
     m1.metric("Parameters compared", len(rows))
     m2.metric("Changed", len(changed))
     m3.metric("High-severity changes", sum(r["severity"] == "HIGH" for r in changed))
+    high_changes = [
+    r for r in changed
+    if r["severity"] == "HIGH"
+    ]
+    
+    if high_changes:
+        st.error(
+            f"⚠️ SAFETY ALERT: {len(high_changes)} high-severity "
+            "specification change(s) detected. "
+            "Engineering review is required."
+        )
+    else:
+        st.success("No high-severity specification changes detected.")
 
     icon = {"HIGH": "🔴 HIGH", "MEDIUM": "🟠 MEDIUM", "-": "-"}
     df = pd.DataFrame([{
@@ -61,6 +74,9 @@ if st.button("Compare revisions", type="primary"):
         "New pages": r["new_pages"],
     } for r in rows])
     st.dataframe(df, use_container_width=True, hide_index=True)
+
+    if not changed:
+    st.success("No specification changes detected in the selected parameters.")
 
     if changed:
         st.subheader("Evidence for changed parameters")
