@@ -95,29 +95,29 @@ if st.button("Prepare revisions", type="primary"):
         except Exception as e:
             st.error(f"Could not prepare revisions: {e}")
 
-names = list(docs)
-if len(names) < 2:
-    st.info("Upload two revisions on the **Documents** page, or load the demo revisions above.")
+pair = st.session_state.get("drift_pair")
+
+if not pair:
+    st.info("Upload both revisions above and click Prepare revisions.")
+    st.stop()
+
+old_name = pair["old"]
+new_name = pair["new"]
+
+if old_name not in docs or new_name not in docs:
+    st.warning("Please prepare both revisions again.")
     st.stop()
 
 st.divider()
-st.subheader("2. Configure revision comparison")
+st.subheader("2. Configure comparison")
 
 c1, c2 = st.columns(2)
 
 with c1:
-    old_name = st.selectbox(
-        "Older specification (Revision A)",
-        names,
-        index=0
-    )
+    st.info(f"**Revision A — Older**\n\n{old_name}")
 
 with c2:
-    new_name = st.selectbox(
-        "Newer specification (Revision B)",
-        names,
-        index=1
-    )
+    st.success(f"**Revision B — Newer**\n\n{new_name}")
 
 selected = st.multiselect(
     "Engineering parameters to compare",
