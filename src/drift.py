@@ -33,14 +33,58 @@ def _pages(hits: list[dict]) -> str:
     return ", ".join(str(p) for p in sorted({h["page"] for h in hits})) or "-"
 
 
-def detect_drift(store, old_doc: str, new_doc: str, selected: list[str] | None = None, k: int = 3) -> list[dict]:
+
+def detect_drift(
+    store,
+    old_doc: str,
+    new_doc: str,
+    selected: list[str] | None = None,
+    k: int = 3
+) -> list[dict]:
+    """Compare selected parameters between two document revisions."""
+
+    if not old_doc or not new_doc:
+        raise ValueError("Both document IDs are required.")
+
+    if old_doc == new_doc:
+        raise ValueError("Choose two different document revisions.")
+
+    if k <= 0:
+        raise ValueError("k must be positive.")
+
+    parameters = list(PARAMS) if selected is None else selected
+
+    unknown = set(parameters) - set(PARAMS)
+
+    if unknown:
+        raise ValueError(
+            f"Unknown parameter: {', '.join(sorted(unknown))}"
+        )
+
     rows = []
-    for name in selected or list(PARAMS):
+
+    for name in parameters:
         p = PARAMS[name]
-        old_hits = [h for h in store.query(p["query"], k=k, doc_id=old_doc) if h["score"] >= MIN_SCORE]
-        new_hits = [h for h in store.query(p["query"], k=k, doc_id=new_doc) if h["score"] >= MIN_SCORE]
-        old_vals = value_units("\n".join(h["text"] for h in old_hits), p["units"])
-        new_vals = value_units("\n".join(h["text"] for h in new_hits), p["units"])
+
+        old_hits = [
+            h for h in store.query(p["query"], k=k, doc_id=old_doc)
+            if h["score"] >= MIN_SCORE
+        ]
+
+        new_hits = [
+            h for h in store.query(p["query"], k=k, doc_id=new_doc)
+            if h["score"] >= MIN_SCORE
+        ]
+
+        old_vals = value_units(
+            "\n".join(h["text"] for h in old_hits),
+            p["units"]
+        )
+
+        new_vals = value_units(
+            "\n".join(h["text"] for h in new_hits),
+            p["units"]
+        )
 
         if not old_hits and not new_hits:
             status = "NOT FOUND"
@@ -54,7 +98,11 @@ def detect_drift(store, old_doc: str, new_doc: str, selected: list[str] | None =
         rows.append({
             "parameter": name,
             "status": status,
-            "severity": p["severity"] if status in ("CHANGED", "ONLY IN ONE REVISION") else "-",
+            "severity": (
+                p["severity"]
+                if status in ("CHANGED", "ONLY IN ONE REVISION")
+                else "-"
+            ),
             "removed": _fmt(old_vals - new_vals),
             "added": _fmt(new_vals - old_vals),
             "old_pages": _pages(old_hits),
@@ -62,4 +110,5 @@ def detect_drift(store, old_doc: str, new_doc: str, selected: list[str] | None =
             "old_hits": old_hits,
             "new_hits": new_hits,
         })
+
     return rows
