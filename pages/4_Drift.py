@@ -15,8 +15,6 @@ if "store" not in st.session_state:
     st.session_state["store"] = VectorStore()
 docs, store = st.session_state["docs"], st.session_state["store"]
 
-SAMPLES = Path(__file__).resolve().parent.parent / "samples"
-
 old_file = st.file_uploader(
     "Upload old specification (Revision A)",
     type=["pdf", "txt"],
