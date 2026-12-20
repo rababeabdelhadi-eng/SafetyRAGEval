@@ -60,9 +60,21 @@ pages = [
     st.Page("pages/4_Drift.py", title="Specification Drift", icon="🔀"),
     st.Page("pages/5_Benchmark.py", title="Benchmark & Evaluation", icon="📈"),
 ]
-navigation = st.navigation(pages)
 
+navigation = st.navigation(pages, position="hidden")
+
+# ---- Sidebar links
 with st.sidebar:
+    st.subheader("NAVIGATION")
+
+    for page in pages:
+        st.page_link(
+            page,
+            label=page.title,
+            icon=page.icon,
+            use_container_width=True,
+        )
+
     st.divider()
     st.caption("SYSTEM STATUS")
 
