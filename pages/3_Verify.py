@@ -67,9 +67,22 @@ if st.button("Verify claim", type="primary") and claim.strip():
     except Exception:
         pass  # logging must never break the page
 
+    st.divider()
+    st.subheader("Verification results")
+    
     c1, c2 = st.columns(2)
-    c1.metric("Verdict", r["verdict"].replace("_", " "))
-    c2.metric("Risk level", r["risk"])
+    
+    with c1:
+        st.metric(
+            "Verification verdict",
+            r["verdict"].replace("_", " ")
+        )
+    
+    with c2:
+        st.metric(
+            "Engineering risk level",
+            r["risk"]
+        )
     
     if r["risk"] == "HIGH":
         st.error(
