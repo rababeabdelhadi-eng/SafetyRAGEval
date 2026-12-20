@@ -109,27 +109,32 @@ if st.button("Verify claim", type="primary") and claim.strip():
         for reason in r["risk_reasons"]:
             st.warning(reason)
 
-    if r["sources"]:
+    evidence = r.get("evidence", [])
+
+    if evidence:
         st.subheader("📚 Supporting evidence")
         st.caption(
             "Retrieved source passages used during verification. "
             "The cited passage is explicitly identified."
         )
     
-        for i, h in enumerate(r["sources"], 1):
-            cited = r["evidence_index"] == i
-            citation_label = " ⭐ Cited by verifier" if cited else ""
+        for e in evidence:
+            score = f"{e['score']:.3f}" if e["score"] is not None else "n/a"
+            citation_label = " ⭐ Cited by verifier" if e["cited"] else ""
     
             with st.expander(
-                f"Evidence [{i}] · {h['doc_id']} · "
-                f"Page {h['page']} · Similarity {h['score']:.3f}"
-                f"{citation_label}"
+                f"Evidence [{e['index']}] · {e['citation']} · "
+                f"Similarity {score}{citation_label}"
             ):
-                if cited:
+                if e["cited"]:
                     st.success("This passage was selected as the verifier's citation.")
     
                 st.markdown("**Source document:**")
-                st.code(h["doc_id"])
+                st.code(e["doc_id"])
+
+                if e["chunk_id"]:
+                    st.markdown("**Chunk ID:**")
+                    st.code(e["chunk_id"])
     
                 st.markdown("**Extracted evidence:**")
-                st.write(h["text"])
+                st.write(e["text"])

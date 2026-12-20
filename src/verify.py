@@ -2,6 +2,8 @@
 import json
 import re
 
+from src.evidence import build_evidence
+
 MIN_SCORE = 0.3
 VERDICTS = {"SUPPORTED", "CONTRADICTED", "NOT_ENOUGH_EVIDENCE"}
 
@@ -158,10 +160,12 @@ def verify_claim(store, claim: str, k: int = 5) -> dict:
 
     evidence_text = "\n".join(h["text"] for h in hits)
 
+    cited = {parsed["evidence_index"]} if parsed["evidence_index"] is not None else set()
+
     return {
         "claim": claim,
         "sources": hits,
         **parsed,
         **assess_risk(parsed["verdict"], claim, evidence_text),
+        "evidence": build_evidence(hits, cited),
     }
-

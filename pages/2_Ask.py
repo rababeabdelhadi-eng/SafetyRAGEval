@@ -68,20 +68,33 @@ if st.button("Ask", type="primary") and question:
     
     st.markdown(result["answer"])
 
-    if result["sources"]:
+    evidence = result.get("evidence", [])
+
+    if evidence:
         st.subheader("Retrieved evidence")
         st.caption(
             "Source passages used to support the generated answer. "
+            "Passages marked with a star are cited in the answer. "
             "Expand a citation to inspect the original extracted text."
         )
 
-        for i, h in enumerate(result["sources"], 1):
+        for e in evidence:
+            score = f"{e['score']:.3f}" if e["score"] is not None else "n/a"
+            cited_label = " ⭐ Cited in answer" if e["cited"] else ""
+
             with st.expander(
-                f"Evidence [{i}] · {h['doc_id']} · Page {h['page']} · "
-                f"Similarity {h['score']:.3f}"
+                f"Evidence [{e['index']}] · {e['citation']} · "
+                f"Similarity {score}{cited_label}"
             ):
+                if e["cited"]:
+                    st.success("This passage is cited in the answer.")
+
                 st.markdown("**Source document:**")
-                st.code(h["doc_id"])
-    
+                st.code(e["doc_id"])
+
+                if e["chunk_id"]:
+                    st.markdown("**Chunk ID:**")
+                    st.code(e["chunk_id"])
+
                 st.markdown("**Extracted passage:**")
-                st.write(h["text"])
+                st.write(e["text"])

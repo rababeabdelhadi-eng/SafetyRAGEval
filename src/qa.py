@@ -1,6 +1,8 @@
 """Evidence-grounded question answering over retrieved chunks."""
 import re
 
+from src.evidence import build_evidence, cited_numbers
+
 SYSTEM = """You are an embedded-systems documentation assistant.
 Answer ONLY using the numbered sources provided. Cite sources inline like [1] or [2].
 Quote numeric values, units and conditions exactly as written (min/typ/max, temperature, etc.).
@@ -39,7 +41,8 @@ def answer_question(store, question: str, k: int = 5) -> dict:
     if not hits:
         return {
             "answer": "Not found in the provided documents.",
-            "sources": []
+            "sources": [],
+            "evidence": [],
         }
 
     # Import the language model only when evidence exists.
@@ -55,4 +58,8 @@ def answer_question(store, question: str, k: int = 5) -> dict:
     )
     
     answer = validate_citations(answer, len(hits))
-    return {"answer": answer, "sources": hits}
+    return {
+        "answer": answer,
+        "sources": hits,
+        "evidence": build_evidence(hits, cited_numbers(answer)),
+    }
