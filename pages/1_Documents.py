@@ -242,7 +242,11 @@ else:
 
     st.divider()
 
-    st.subheader("4. Test semantic retrieval")
+    st.subheader("4. Semantic evidence search")
+    st.caption(
+        "Search indexed technical documentation using natural-language "
+        "engineering questions. Results include source pages and similarity scores."
+    )
 
     question = st.text_input(
         "Enter an engineering search query",
