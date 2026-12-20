@@ -17,16 +17,29 @@ def clean_answer(text: str) -> str:
     return text.strip()
 
 
-def answer_question(store, question: str, k: int = 5) -> dict:
-    from src.llm import chat  # lazy import keeps clean_answer testable without streamlit
 
-    hits = [h for h in store.query(question, k=k) if h["score"] >= MIN_SCORE]
+def answer_question(store, question: str, k: int = 5) -> dict:
+    hits = [
+        h for h in store.query(question, k=k)
+        if h["score"] >= MIN_SCORE
+    ]
+
     if not hits:
-        return {"answer": "Not found in the provided documents.", "sources": []}
+        return {
+            "answer": "Not found in the provided documents.",
+            "sources": []
+        }
+
+    # Import the language model only when evidence exists.
+    from src.llm import chat
 
     context = "\n\n".join(
         f"[{i}] ({h['doc_id']}, page {h['page']})\n{h['text']}"
         for i, h in enumerate(hits, 1)
     )
-    answer = clean_answer(chat(SYSTEM, f"Sources:\n{context}\n\nQuestion: {question}"))
+
+    answer = clean_answer(
+        chat(SYSTEM, f"Sources:\n{context}\n\nQuestion: {question}")
+    )
+
     return {"answer": answer, "sources": hits}
